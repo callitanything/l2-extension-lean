@@ -1,0 +1,6 @@
+# Declarations and modules that shake.py must keep although it finds no use of them.
+# One entry per line:
+#   decl <module> <full declaration name>
+#   module <module>
+# Add an entry when a pruned module does not build, with the reason in a comment.
+# No entry is needed for the current roots.

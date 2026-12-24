@@ -1,0 +1,72 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+-- Modified copy of TauCeti/Analysis/Complex/Poisson/Basic.lean from
+-- https://github.com/TauCetiProject/TauCeti at commit 8da081f38942c3b2b4930ac863f772106d6ef9d8.
+-- Unused declarations were removed and imports adjusted; see vendor/README.md.
+module
+
+public import Mathlib.Analysis.Complex.Poisson
+
+/-!
+# Similarity invariance and pointwise estimates for the complex Poisson kernel
+
+The Poisson kernel is unchanged when its center is translated to the origin and its arguments
+are multiplied by the inverse of a nonzero complex number. This normalized-coordinate identity
+transports formulas between centered unit disks and translated, rescaled disks, including the
+Green-kernel boundary derivative formula.
+
+The file also collects elementary pointwise facts about the kernel: continuity away from the pole,
+nonnegativity when the pole is no farther from the center than the evaluation point (so for poles
+in the disk and evaluation points on its boundary circle), the far-field bound on the circle
+that drives recovery of boundary values by the Poisson integral, and, on the unit circle, its
+expression `(1 - w * conj z)⁻¹ + (1 - conj w * z)⁻¹ - 1` through Cauchy–Szegő kernels,
+together with positivity of the real part of the Herglotz–Riesz kernel integral of nonnegative
+data inside the disk (`CircleIntegrable.re_circleAverage_herglotzRieszKernel_smul_nonneg`) and its
+derivative on a circle of arbitrary center `c`
+(`CircleIntegrable.hasDerivAt_circleAverage_herglotzRieszKernel_smul`).
+-/
+
+public section
+
+noncomputable section
+
+namespace TauCeti
+
+open Complex Metric
+
+/-- The Poisson kernel is nonnegative when its pole `w` is no farther from the center `c` than
+the evaluation point `z`; in particular for a pole in the closed disk and `z` on its boundary
+circle. -/
+theorem poissonKernel_nonneg {c w z : ℂ} (h : ‖w - c‖ ≤ ‖z - c‖) : 0 ≤ poissonKernel c w z := by
+  rw [poissonKernel_def]
+  exact div_nonneg (sub_nonneg.2 (by gcongr)) (by positivity)
+
+/-- Away from its pole, the Poisson kernel is continuous as a function of the evaluation point. -/
+@[fun_prop]
+theorem continuousOn_poissonKernel {c w : ℂ} {s : Set ℂ} (hw : w ∉ s) :
+    ContinuousOn (poissonKernel c w) s := by
+  rw [funext (poissonKernel_def c w)]
+  refine ContinuousOn.div (by fun_prop) (by fun_prop) fun z hz ↦ ?_
+  simpa [sub_eq_zero] using ne_of_mem_of_not_mem hz hw
+
+/-- For a pole `w` in the closed disk and a boundary point `y` at distance at least `d > 0` from
+`w`, the Poisson kernel is at most `(R ^ 2 - ‖w - c‖ ^ 2) / d ^ 2`. For fixed `d` this bound
+tends to zero as `w` approaches the circle. -/
+theorem poissonKernel_le_of_le_dist {c w y : ℂ} {R d : ℝ}
+    (hd : 0 < d) (hw : w ∈ closedBall c |R|) (hy : y ∈ sphere c |R|) (hdist : d ≤ dist w y) :
+    poissonKernel c w y ≤ (R ^ 2 - ‖w - c‖ ^ 2) / d ^ 2 := by
+  rw [poissonKernel_def, mem_sphere_iff_norm.1 hy, sq_abs, sub_sub_sub_cancel_right,
+    ← dist_eq_norm y w, dist_comm y w]
+  refine div_le_div_of_nonneg_left (sub_nonneg.2 ?_) (by positivity) (by gcongr)
+  rw [← sq_abs R]
+  gcongr
+  exact mem_closedBall_iff_norm.1 hw
+
+end TauCeti
+
+open Metric Real
+
+end

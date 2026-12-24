@@ -1,0 +1,28 @@
+name = "l2_extension"
+version = "0.1.0"
+defaultTargets = ["KahlerExtension"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+
+[[lean_lib]]
+name = "KahlerExtension"
+
+# Pruned copies of two external libraries; see vendor/README.md. The options are those of the
+# upstream projects. They take precedence over the package options above.
+[[lean_lib]]
+name = "PaperLib"
+globs = ["PaperLib.+"]
+srcDir = "vendor"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "TauCeti"
+globs = ["TauCeti.+"]
+srcDir = "vendor"
+leanOptions = { autoImplicit = true }
