@@ -2,7 +2,7 @@
 
 This repository contains Lean 4 formalizations of L² extension theorems for holomorphic functions. At present it covers one manuscript:
 
-- R. Adachi, *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*, 2026.
+- R. Adachi, *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*, 2026. [hexagon:2612.07121v1](https://hexagonmath.org/2612.07121v1).
 
 The repository is at <https://github.com/callitanything/l2-extension-lean>.
 
@@ -118,7 +118,7 @@ The repository is licensed under [Apache-2.0](LICENSE). The files in `vendor/Pap
 
 Please cite the manuscript and this repository, with the commit that you used.
 
-- R. Adachi, *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*, 2026.
+- R. Adachi, *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*, 2026. [hexagon:2612.07121v1](https://hexagonmath.org/2612.07121v1).
 - <https://github.com/callitanything/l2-extension-lean>
 
 ## Authorship and AI disclosure
