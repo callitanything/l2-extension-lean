@@ -1,6 +1,8 @@
 # Formalization notes
 
-This note accompanies the manuscript *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*. Theorem 1.1, Theorem 1.2 and Corollary 1.3 have Lean proofs in this package under the hypotheses of the manuscript. The package builds from the pinned Mathlib alone. The proofs of the main theorems also use pruned copies of parts of PaperLib and TauCeti, kept as separate libraries in [vendor](vendor/README.md).
+This note uses the title and numbering of [version 1](https://hexagonmath.org/2612.07121v1), *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*. [Version 2](https://hexagonmath.org/2612.07121v2) is titled *The Ohsawa–Takegoshi extension theorem on bounded complete Kähler domains*. The three main results retain their numbers. The Lean statement of Theorem 1.1 also covers codimension zero. The Bergman kernel corollary added in version 2 is outside the scope of this library.
+
+Theorem 1.1, Theorem 1.2 and Corollary 1.3 have Lean proofs in this package under the hypotheses of the manuscript. The package builds from the pinned Mathlib alone. The proofs of the main theorems also use pruned copies of parts of PaperLib and TauCeti, kept as separate libraries in [vendor](vendor/README.md).
 
 For the separate library on the converse for bounded domains, see [OT_CONVERSE.md](OT_CONVERSE.md). The [checks below](#reproducibility) cover both libraries.
 
@@ -341,11 +343,21 @@ Lean 4.37.0 and Mathlib `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` are pinned. T
 - Direct imports respect the layer tables in `LAYERS`. Only [shared modules](CONTRIBUTING.md#sharing-results) may be imported from a different paper. Only modules listed in `VENDORED_USE` import the vendored libraries. In `KahlerExtension` these are `Envelope.CousinDivision`, `Foundations.Potentials.{BallPotential, Newton, Pluriharmonic, RadialKernel, SmoothPotential}`, `Foundations.Weak.BarTransport` and `OhsawaTakegoshi.NormalSolver`. In `OTConverse` the module is `Envelope.Holomorphy`.
 - Each project uses its library name as the namespace and writes declaration names in full.
 - The script builds all four libraries, runs `#print axioms` on named declarations in the two projects, and checks the reported dependencies.
-- It calls `Lean.collectAxioms` on every compiled declaration of all four libraries, including private helpers and generated declarations, and compares the audited module names with the source files.
+- It calls `Lean.collectAxioms` on every compiled declaration of all four libraries, including private helpers and generated declarations, and compares the audited module names with the source files. The option `--verbose` prints the individual axiom reports.
+- It runs [the documentation linters](scripts/Lint.lean) and compiles each Lean example in the top-level Markdown files separately. Each block must supply its own imports. Examples use `autoImplicit=false` and treat warnings as errors.
 
 The permitted dependencies are `propext`, `Classical.choice` and `Quot.sound`. The audit reads Lean's record of dependencies.
 
-[check_kernels.py](scripts/check_kernels.py) checks the proof terms again. It calls `leanchecker` on the non-root modules of the four libraries. It exports the combined environment of `KahlerExtension` and `OTConverse` with `leanexport`, including the imported part of Mathlib. The independent Rust kernel `nanoda_bin` checks the export, permitting only the three axioms above. The Lean toolchain supplies all three programs. Reduce `--batch` if simultaneous module replay takes too much memory.
+[check_kernels.py](scripts/check_kernels.py) checks the proof terms again. The Lean toolchain supplies the three programs used for this step.
+
+```sh
+python3 -I scripts/check_kernels.py
+python3 -I scripts/check_kernels.py --jobs 2 --threads 4
+python3 -I scripts/check_kernels.py --libraries OTConverse
+```
+
+1. By default `leanchecker` replays one library per invocation. The script checks the list of replayed modules against the sources, including the two project roots. Each process uses one Lean worker. The `--jobs` option controls how many libraries run concurrently. For diagnosis, `--batch N` replays non-root modules in groups of $N$ names. A module name is a prefix, so its submodules can be replayed more than once in this mode.
+2. `leanexport` exports the combined environment of `KahlerExtension` and `OTConverse`, including the imported part of Mathlib. The independent Rust kernel `nanoda_bin` checks the export, permitting only the three axioms above. Its worker count is controlled by `--threads`. The option `--libraries` restricts only the first step.
 
 Neither script can establish that the mathematical hypotheses match the manuscripts.
 
@@ -359,16 +371,4 @@ The following counts are from `python3 -I check.py` on 2026-12-26. The two proje
 | `TauCeti` | 142 | 905 |
 | Total | 818 | 4232 |
 
-Every public declaration of `KahlerExtension` has a docstring. The linter `docBlame` of Batteries reports none without one, and `unusedArguments` reports one declaration, `HasCutoffLocalization`. The script does not run these linters. To run them, save the following as `Lint.lean` outside the source directories and run `lake build Batteries.Linter` and `lake env lean Lint.lean` from the package root. The second command exits with an error because of the one report.
-
-```lean
-import KahlerExtension
-import Batteries.Linter
-
-#lint only docBlame in KahlerExtension
-#lint only unusedArguments in KahlerExtension
-```
-
-To lint only the converse library replace both occurrences of `in KahlerExtension` and the import above with their `OTConverse` counterparts. Both linters report zero errors for `OTConverse`.
-
-`python3 -I scripts/vendor/shake.py --check` compares the vendored files with the result of cutting them again from the pinned upstream sources. [vendor/README.md](vendor/README.md) describes the steps that it needs before the first run.
+The [lint file](scripts/Lint.lean) uses Batteries to check `docBlame` for both project libraries and `unusedArguments` for `OTConverse`. Run it separately with `lake env lean scripts/Lint.lean` after `python3 -I check.py`. Neither library has a missing public docstring. The additional diagnostic `#lint only unusedArguments in KahlerExtension` reports one declaration, `HasCutoffLocalization`. It is outside the required checks.

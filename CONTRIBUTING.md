@@ -18,7 +18,9 @@ These are the technical rules for the code. `python3 -I check.py` enforces those
 ## Declarations and comments
 
 - Write full declaration names, such as `theorem IsPSHOn.add`, inside the namespace of the library (`KahlerExtension` or `OTConverse`). Do not open inner `namespace` blocks. †
-- Give every public declaration a docstring that states its mathematical content.
+- Give every public declaration a docstring that states its mathematical content. † The linter checks for a docstring. Its accuracy requires a separate reading.
+- In module documentation, explain what a caller can use and which hypotheses are needed. When a theorem bundles equivalent conditions, give frequently used implications names that work with dot notation, such as `ExtendsWeightedLines.hasOT`.
+- Write complete Lean examples in top-level `lean` fences in the package Markdown files. Include the imports in each block. The checker compiles the examples independently. †
 - Write comments and documents in English.
 - Refer to the manuscript by the printed numbers of its statements and equations.
 - Do not refer to anything outside this repository except public sources. [scripts/check_public.py](scripts/check_public.py) rejects absolute local paths, e-mail addresses and access tokens. †
@@ -34,11 +36,13 @@ These are the technical rules for the code. `python3 -I check.py` enforces those
 ```sh
 python3 -I check.py --fetch                              # first run
 python3 -I check.py                                      # later runs, before every commit
+python3 -I check.py --verbose                            # show individual axiom reports
+lake env lean scripts/Lint.lean                         # documentation checks after the build
 lake env lean KahlerExtension/Cutoffs/CutoffLemma.lean   # a single file
 lake env lean OTConverse/MainTheorems.lean
 ```
 
-Run `lake` and `lean` inside this directory, where `lean-toolchain` applies.
+Run `lake` and `lean` inside this directory, where `lean-toolchain` applies. Use `python3 -I scripts/check_kernels.py` for a separate check of the proof terms. See [reproducibility](FORMALIZATION.md#reproducibility) for the scope and resource controls.
 
 ## Vendored code
 

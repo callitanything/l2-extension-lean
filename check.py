@@ -5,6 +5,7 @@ Each project has its own import graph and namespace. The common mathematical
 modules keep their published paths. Only these modules and vendored libraries
 may be shared. The audit checks public names and every compiled declaration.
 scripts/check_public.py first checks that no file contains local paths, addresses or tokens.
+The final steps lint docstrings and compile the Lean examples in the documentation.
 """
 
 import argparse
@@ -17,11 +18,11 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from libraries import LIBRARIES, PROJECTS, VENDORED  # noqa: E402
+from libraries import AXIOMS, LIBRARIES, PROJECTS, VENDORED  # noqa: E402
 from check_public import FORBIDDEN, check as check_public  # noqa: E402
 
 VENDOR = ROOT / "vendor"
-ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+ALLOWED = set(AXIOMS)
 # Public declarations in a flat project namespace. Names with a further
 # namespace are written in full (`theorem IsPSHOn.add`), not inside an inner `namespace`
 # block, because the pattern does not follow such blocks. Unnamed instances do not match;
@@ -250,26 +251,28 @@ def check_sources():
     return sorted(mathlib), names, set(imports)
 
 
-def run(*command):
+def run(*command, quiet=False):
     result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT)
-    print(result.stdout, end="")
-    if result.returncode or re.search(r"declaration uses .sorry.", result.stdout):
+    failed = result.returncode or re.search(r"declaration uses .sorry.", result.stdout)
+    if failed or not quiet:
+        print(result.stdout, end="")
+    if failed:
         raise SystemExit(result.returncode or 1)
     return result.stdout
 
 
-def check_axioms(names, modules):
+def check_axioms(names, modules, verbose=False):
     with tempfile.TemporaryDirectory() as directory:
         query = Path(directory) / "Check.lean"
         query.write_text(AUDIT + "".join(f"#print axioms {name}\n" for name in names), encoding="utf-8")
-        output = run("lake", "env", "lean", str(query))
+        output = run("lake", "env", "lean", str(query), quiet=not verbose)
     counts = re.findall(r"^library-audit (\S+) (\d+)$", output, re.M)
     if sorted(mod for mod, _ in counts) != sorted(modules):
-        raise SystemExit("Incomplete or unexpected project module audit")
+        raise SystemExit("Incomplete or unexpected project module audit. See --verbose for the full report.")
     reports = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", output)
     if sorted(name for name, _ in reports) != sorted(names):
-        raise SystemExit("Incomplete or unexpected axiom report")
+        raise SystemExit("Incomplete or unexpected axiom report. See --verbose for the full report.")
     for name, deps in reports:
         unexpected = {axiom.strip() for axiom in deps.split(",") if axiom.strip()} - ALLOWED
         if unexpected:
@@ -278,9 +281,48 @@ def check_axioms(names, modules):
             if (sizes := [int(count) for module, count in counts if module.split(".")[0] == library])}
 
 
+def lean_examples(path):
+    """Yield each top-level Lean block and its opening line in a Markdown document."""
+    lines = iter(enumerate(path.read_text(encoding="utf-8").splitlines(), 1))
+    for number, line in lines:
+        if line.rstrip() != "```lean":
+            continue
+        block = []
+        for _, code in lines:
+            if code.rstrip() == "```":
+                break
+            block.append(code)
+        else:
+            raise SystemExit(f"{path.name}:{number}: unclosed Lean example")
+        if not any(code.strip() for code in block):
+            raise SystemExit(f"{path.name}:{number}: empty Lean example")
+        yield number, "\n".join(block) + "\n"
+
+
+def check_docs(verbose=False):
+    """Keep each example independent, including its choice of imports."""
+    lean = ["lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true"]
+    run(*lean, "scripts/Lint.lean", quiet=not verbose)
+    count = 0
+    with tempfile.TemporaryDirectory() as directory:
+        for path in sorted(ROOT.glob("*.md")):
+            for number, source in lean_examples(path):
+                query = Path(directory) / f"Example{count}.lean"
+                query.write_text(source, encoding="utf-8")
+                try:
+                    run(*lean, str(query), quiet=not verbose)
+                except SystemExit as err:
+                    raise SystemExit(f"Example failed in {path.name}:{number}") from err
+                count += 1
+    if not count:
+        raise SystemExit("No Lean examples found in the documentation")
+    print(f"Checked the documentation linters and compiled {count} independent Lean examples.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", help="Fetch the cache for direct Mathlib imports")
+    parser.add_argument("--verbose", action="store_true", help="Show each axiom report and example output")
     args = parser.parse_args()
     print(f"Checked {check_public()} files for local paths, addresses and tokens.")
     modules, names, audited_modules = check_sources()
@@ -289,8 +331,8 @@ if __name__ == "__main__":
             raise SystemExit("No Mathlib imports found")
         subprocess.run(["lake", "exe", "cache", "get", *modules], cwd=ROOT, check=True,
                        env={**os.environ, "MATHLIB_NO_CACHE_ON_UPDATE": "1"})
-    run("lake", "build", *LIBRARIES)
-    totals = check_axioms(names, audited_modules)
+    run("lake", "build", *LIBRARIES, "Batteries.Linter")
+    totals = check_axioms(names, audited_modules, args.verbose)
     for project in PROJECTS:
         named = sum(n.startswith(project + ".") for n in names)
         print(f"Audited {named} named declarations of {project}.")
@@ -298,3 +340,4 @@ if __name__ == "__main__":
         print(f"Audited {count} total declarations in {modules_count} modules of {library}.")
     print(f"Audited {sum(count for _, count in totals.values())} total declarations "
           f"in {len(audited_modules)} modules including the roots.")
+    check_docs(args.verbose)
