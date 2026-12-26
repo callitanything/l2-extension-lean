@@ -9,7 +9,9 @@ public import KahlerExtension.Foundations.AffineSection.Volume
 /-!
 # Smoothing on two compact sets
 
-A uniform lower bound for regularized negative dips.
+The smaller compact set contains the poles where the smooth functions must stay negative. On
+the larger compact set all approximations have common upper and lower bounds and converge to
+zero wherever the original potential is finite.
 -/
 
 public section
@@ -96,7 +98,6 @@ theorem regular_pole_bounded (h : IsPSHOn ψ U) (hU : IsOpen U) (hM : ∀ z ∈ 
     have hyV := hballK z hz hy
     exact h.realTruncation_le hyV.1 (le_of_lt hyV.2) (by linarith)
 
-
 /-- Smooth negative subharmonic dips, uniformly bounded and uniformly deep on the pole set. -/
 theorem exists_bounded_dips (h : IsPSHOn ψ U) (hU : IsOpen U)
     (hM : ∀ z ∈ U, ψ z ≤ (M : EReal)) (hS : IsCompact S) (hs : S ⊆ U)
@@ -126,7 +127,6 @@ theorem exists_bounded_dips (h : IsPSHOn ψ U) (hU : IsOpen U)
   · intro z hz
     dsimp [u]; rw [inv_mul_eq_div, div_le_iff₀ hb]; linarith [hfk z hz]
 
-
 /-- A sequence of smooth negative subharmonic dips tends to zero at every finite point. -/
 theorem exists_bounded_dip_sequence (h : IsPSHOn ψ U) (hU : IsOpen U)
     (hM : ∀ z ∈ U, ψ z ≤ (M : EReal)) (hS : IsCompact S) (hs : S ⊆ U)
@@ -144,12 +144,12 @@ theorem exists_bounded_dip_sequence (h : IsPSHOn ψ U) (hU : IsOpen U)
     exact ⟨(hs' n z hz).1, (hs' n z hz).2.1, (hs' n z hz).2.2.2⟩
   · intro z hz hzfin
     have hden : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop := by
-      exact Filter.tendsto_atTop_mono (fun n : ℕ => le_add_of_nonneg_right (by norm_num : (0 : ℝ) ≤ 1)) tendsto_natCast_atTop_atTop
+      exact Filter.tendsto_atTop_mono (fun n : ℕ => le_add_of_nonneg_right (by norm_num : (0 : ℝ) ≤ 1))
+        tendsto_natCast_atTop_atTop
     have hlo : Tendsto (fun n : ℕ => ((ψ z).toReal - M) / ((n : ℝ) + 1))
         atTop (𝓝 0) := tendsto_const_nhds.div_atTop hden
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlo tendsto_const_nhds
       (fun n => (hs' n z hz).2.2.1 hzfin) (fun n => (hs' n z hz).2.1)
-
 
 /-- A compact subset of a polar set has bounded smooth subharmonic dips whose values tend to zero
 almost everywhere on any prescribed compact set containing it. -/

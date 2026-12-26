@@ -5,7 +5,14 @@ public import KahlerExtension.Foundations.ExtensionEstimate
 public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.Analytic.Uniqueness
 
-/-! # Continuation from a patch -/
+/-!
+# Continuation from a patch
+
+The original function `f` and its divided difference at `y` continue from the same patch.
+The identity theorem extends `F z = (z - y) * G z + f y` across the connected target.
+Evaluating at `y` gives agreement throughout the overlap, even if the complement of the
+compact set is disconnected.
+-/
 
 public section
 noncomputable section
@@ -95,7 +102,8 @@ theorem divided_difference_integrable {U : Set ℂ} {f : ℂ → ℂ} {y : ℂ}
       apply lintegral_mono
       intro z
       calc
-        ENNReal.ofReal (‖dslope f y z‖ ^ 2) ≤ ENNReal.ofReal ((2 * C ^ 2) * (‖f z‖ ^ 2 + 1)) := ENNReal.ofReal_le_ofReal (hsq z)
+        ENNReal.ofReal (‖dslope f y z‖ ^ 2) ≤ ENNReal.ofReal ((2 * C ^ 2) * (‖f z‖ ^ 2 + 1)) :=
+          ENNReal.ofReal_le_ofReal (hsq z)
         _ = ENNReal.ofReal (2 * C ^ 2) * (ENNReal.ofReal (‖f z‖ ^ 2) + 1) := by
           rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add (sq_nonneg _) (by norm_num)]
           simp

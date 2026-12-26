@@ -2,7 +2,13 @@ module
 
 public import OTConverse.Separation.Iteration.ScaledBump
 
-/-! # Compensation of negative Levi forms -/
+/-!
+# Compensation of negative Levi forms
+
+At each step choose a coefficient using a lower bound for the Levi form of the preceding
+partial sum. The next bump supplies the required positive contribution on the old
+exceptional set outside the new one.
+-/
 
 @[expose] public section
 

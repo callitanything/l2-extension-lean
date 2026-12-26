@@ -354,10 +354,10 @@ The following counts are from `python3 -I check.py` on 2026-12-26. The two proje
 | Library | Modules | Declarations |
 |---|---|---|
 | `KahlerExtension`, including the root | 546 | 2007, of which 1275 are named |
-| `OTConverse`, including the root | 101 | 546, of which 320 are named |
+| `OTConverse`, including the root | 105 | 590, of which 349 are named |
 | `PaperLib` | 25 | 730 |
 | `TauCeti` | 142 | 905 |
-| Total | 814 | 4188 |
+| Total | 818 | 4232 |
 
 Every public declaration of `KahlerExtension` has a docstring. The linter `docBlame` of Batteries reports none without one, and `unusedArguments` reports one declaration, `HasCutoffLocalization`. The script does not run these linters. To run them, save the following as `Lint.lean` outside the source directories and run `lake build Batteries.Linter` and `lake env lean Lint.lean` from the package root. The second command exits with an error because of the one report.
 

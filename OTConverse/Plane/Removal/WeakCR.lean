@@ -5,7 +5,13 @@ public import OTConverse.Plane.Removal.Plateau
 public import OTConverse.Plane.Removal.Pairing
 public import OTConverse.Plane.Removal.Direction
 
-/-! # Weak removability across polar sets -/
+/-!
+# Weak removability across polar sets
+
+`HasRemovalCutoffs` isolates the analytic hypothesis sufficient for the weak Cauchy–Riemann
+equation. For polar sets, `HasRemovalCutoffs.of_polar` supplies the cutoffs. The equation
+concerns extension by zero. Recovering a holomorphic representative is a separate step.
+-/
 
 public section
 noncomputable section
@@ -87,15 +93,15 @@ theorem weakCR_of_removal_cutoffs {D B : Set ℂ} {f : ℂ → ℂ}
     change θ z ≠ 0
     rw [hθQ z hz]
     norm_num
+  have hmeas (n : ℕ) : AEStronglyMeasurable (fun z => (φ n z : ℂ) * F z) ν :=
+    (Complex.continuous_ofReal.comp_aestronglyMeasurable
+      (hφ n).continuous.aestronglyMeasurable).mul hF.aestronglyMeasurable
+  have hbound (n : ℕ) : ∀ᵐ z ∂ν, ‖(φ n z : ℂ) * F z‖ ≤ ‖F z‖ := by
+    filter_upwards with z
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hφb n z).1]
+    exact mul_le_of_le_one_left (norm_nonneg _) (hφb n z).2
   have hmain : Tendsto (fun n => ∫ z, (φ n z : ℂ) * F z ∂ν) atTop (𝓝 (∫ z, F z ∂ν)) := by
-    apply tendsto_integral_of_dominated_convergence (fun z => ‖F z‖)
-    · intro n
-      exact (Complex.continuous_ofReal.comp_aestronglyMeasurable (hφ n).continuous.aestronglyMeasurable).mul hF.aestronglyMeasurable
-    · exact hF.norm
-    · intro n
-      filter_upwards with z
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hφb n z).1]
-      nlinarith [(hφb n z).2, norm_nonneg (F z)]
+    apply tendsto_integral_of_dominated_convergence (fun z => ‖F z‖) hmeas hF.norm hbound
     · filter_upwards [ae_restrict_of_ae hφlim] with z hz
       by_cases hzQ : z ∈ Q
       · simpa using ((Complex.continuous_ofReal.tendsto 1).comp (hz (hQsubsetS hzQ))).mul tendsto_const_nhds
@@ -114,12 +120,8 @@ theorem weakCR_of_removal_cutoffs {D B : Set ℂ} {f : ℂ → ℂ}
       · simp [F, H, d, hz, (hQzero z hz).1, (hQzero z hz).2]
     rw [heq]
     exact hh
-  have hmainint (n : ℕ) : Integrable (fun z => (φ n z : ℂ) * F z) ν := by
-    apply hF.norm.mono' ((Complex.continuous_ofReal.comp_aestronglyMeasurable (hφ n).continuous.aestronglyMeasurable).mul hF.aestronglyMeasurable)
-    filter_upwards with z
-    change ‖(φ n z : ℂ) * F z‖ ≤ ‖F z‖
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hφb n z).1]
-    nlinarith [(hφb n z).2, norm_nonneg (F z)]
+  have hmainint (n : ℕ) : Integrable (fun z => (φ n z : ℂ) * F z) ν :=
+    hF.norm.mono' (hmeas n) (hbound n)
   have herrint (n : ℕ) : Integrable (fun z => H z * d n z) ν := by
     have hh := (hzero n).1.sub (hmainint n)
     convert hh using 1
@@ -148,7 +150,6 @@ theorem weakCR_of_removal_cutoffs {D B : Set ℂ} {f : ℂ → ℂ}
     by_cases hz : z ∈ B ∩ D <;> simp [hz]
   rw [hid, integral_indicator (hB.inter hD).measurableSet]
   exact hvzero
-
 
 /-- Polar sets satisfy the small-energy cutoff condition. -/
 theorem HasRemovalCutoffs.of_polar {D B : Set ℂ} (hp : IsPluripolar (B \ D)) :

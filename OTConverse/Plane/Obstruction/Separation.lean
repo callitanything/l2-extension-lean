@@ -5,7 +5,13 @@ public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.ContinuousMap.Ordered
 public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 
-/-! # A separating probability measure -/
+/-!
+# A separating probability measure
+
+Each member of a convex family clears the lower bound at some point. The point may depend on
+the function. The conclusion replaces these choices by one probability measure that works
+for the whole family.
+-/
 
 public section
 noncomputable section

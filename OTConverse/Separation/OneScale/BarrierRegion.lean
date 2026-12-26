@@ -2,7 +2,13 @@ module
 
 public import OTConverse.Separation.OneScale.BarrierBounds
 
-/-! # The bounded region enclosed by the barriers -/
+/-!
+# The bounded region enclosed by the barriers
+
+Bounds on the perturbed coordinates keep the central region bounded. At its boundary at
+least one real part vanishes, so the strip functions can dominate a local quadratic model
+there.
+-/
 
 @[expose] public section
 

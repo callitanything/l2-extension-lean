@@ -2,7 +2,6 @@ module
 
 public import OTConverse.Weights.Discs
 public import OTConverse.Weights.Point
-public import OTConverse.Envelope.Universal
 public import KahlerExtension.Foundations.Plurisubharmonic.BallMean
 
 /-!
@@ -13,6 +12,11 @@ modulus at least one at some point. A fixed ball about that point
 gives a lower bound for the mass of the datum, either in the line or
 in the ambient space. Its comparison with the point estimate gives the
 local upper bound needed in Theorem 4.1.
+
+For `ExtendsLines.locally_bounded` the ambient holomorphic extension of
+the line datum has no norm estimate. We therefore continue all holomorphic
+functions. For `HasPointEstimate.locally_bounded_of_continuation` the point
+estimate already gives finite integral, so `ExtendsWeightedL2` suffices.
 -/
 
 public section
@@ -101,15 +105,17 @@ theorem ExtendsLines.locally_bounded (he : ExtendsLines D φ) (hD : IsBoundedDom
     exact hnorm
   exact (volume_le_weighted (φ := φ ∘ i) hi' hf' hs).trans (mul_le_mul_right hmass _)
 
-/-- The point condition in Theorem 4.1 gives the same local upper bound,
-using the mean value inequality in the full ambient space. -/
-theorem HasPointEstimate.locally_bounded (he : HasPointEstimate D φ) (hD : IsOpen D)
-    (hG : IsEnvelope D G) (h : LineDefects D G) (hp : IsPSHOn φ D)
+/-- At an omitted point in the closure, the point estimate bounds the weight
+locally from above if functions of finite weighted norm continue to `G`.
+This version also applies when `G` is a planar domain larger than `D`. -/
+theorem HasPointEstimate.locally_bounded_of_continuation (he : HasPointEstimate D φ)
+    (hD : IsOpen D) (hG : IsOpen G) (h : LineDefects D G)
+    (hp : IsPSHOn φ D) (hext : ExtendsWeightedL2 D G φ)
     {x : E} (hx : x ∈ G \ D) (hd : x ∈ closure D) :
     ∃ U ∈ 𝓝 x, BoundedAboveOn φ (U ∩ D) := by
   let : ProperSpace E := FiniteDimensional.proper ℂ E
   obtain ⟨U, hu, L, r, ρ, M, hr, hρ, hc⟩ :=
-    h.discs_with_bound hD hG.pseudoconvex.isOpen hx hd hp
+    h.discs_with_bound hD hG hx hd hp
   obtain ⟨C, hC⟩ := he
   obtain ⟨B, hB⟩ := upper_bound_of_mass (measure_ball_pos (complexVolume E) 0 hρ)
     measure_ball_ne_top M C
@@ -119,10 +125,20 @@ theorem HasPointEstimate.locally_bounded (he : HasPointEstimate D φ) (hD : IsOp
   · simp [hf]
   apply hB _ (hp.2.1 p hpd) hf
   obtain ⟨f, hdf, hfp, hi⟩ := hC p hpd hf
-  obtain ⟨H, hH, heq⟩ := hG.extendsHolomorphic f hdf
+  have hfin := hi.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top (point_weight_lt_top hf))
+  obtain ⟨H, hH, heq⟩ := hext f hdf hfin
   obtain ⟨b, hb, hh⟩ := exists_boundary_point hH ((heq hpd).trans hfp) hr (hc p hpu).1
   have hs := (hc p hpu).2 b hb
   rw [heq (hs _ (mem_ball_self hρ)).1] at hh
   exact (volume_le_weighted hdf hh hs).trans (mul_le_mul_right hi _)
+
+/-- The point condition in Theorem 4.1 gives a local upper bound on the
+weight at every omitted point of the envelope in the closure of `D`. -/
+theorem HasPointEstimate.locally_bounded (he : HasPointEstimate D φ) (hD : IsOpen D)
+    (hG : IsEnvelope D G) (h : LineDefects D G) (hp : IsPSHOn φ D)
+    {x : E} (hx : x ∈ G \ D) (hd : x ∈ closure D) :
+    ∃ U ∈ 𝓝 x, BoundedAboveOn φ (U ∩ D) :=
+  he.locally_bounded_of_continuation hD hG.pseudoconvex.isOpen h hp
+    (fun f hf _ => hG.extendsHolomorphic f hf) hx hd
 
 end OTConverse

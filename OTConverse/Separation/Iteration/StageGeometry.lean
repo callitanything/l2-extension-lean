@@ -3,7 +3,12 @@ module
 public import OTConverse.Separation.Iteration.Stages
 public import OTConverse.Separation.Iteration.FiniteBump
 
-/-! # Nested neighborhoods in the iteration -/
+/-!
+# Nested neighborhoods in the iteration
+
+The closed neighborhoods form a decreasing sequence. Away from any one of them, later bumps
+vanish. This is the geometric input for the local stationarity of the compensated sums.
+-/
 
 public section
 

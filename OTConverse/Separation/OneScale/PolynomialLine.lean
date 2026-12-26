@@ -3,7 +3,13 @@ module
 public import OTConverse.Separation.OneScale.LineSphere
 public import Mathlib.Algebra.Polynomial.BigOperators
 
-/-! # A polynomial nonconstant on every complex line -/
+/-!
+# A polynomial nonconstant on every complex line
+
+Different powers distinguish the coordinates along a line. The largest degree among the
+varying coordinates contributes a nonzero leading coefficient, so no direction produces a
+constant restriction.
+-/
 
 @[expose] public section
 

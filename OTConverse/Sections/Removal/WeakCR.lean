@@ -3,7 +3,12 @@ module
 public import OTConverse.Sections.Removal.SliceWeak
 public import KahlerExtension.Foundations.Weak.Equation
 
-/-! # Weak removal by complex-line slicing -/
+/-!
+# Weak removal by complex-line slicing
+
+For each direction, use orthogonal coordinates and integrate the planar weak equation in the
+transverse variable. A slice missing the original domain contributes zero to the integral.
+-/
 
 public section
 noncomputable section

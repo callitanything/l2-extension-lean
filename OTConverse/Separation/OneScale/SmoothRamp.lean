@@ -5,7 +5,13 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 
-/-! # A smooth convex ramp -/
+/-!
+# A smooth convex ramp
+
+Integrating a smooth transition produces a convex function with derivative between zero and
+one. Its affine part allows exact agreement of the regularized maximum with the larger input
+away from the transition region.
+-/
 
 @[expose] public section
 
@@ -21,7 +27,7 @@ def smoothRamp (t : ℝ) : ℝ := ∫ x in 0..t, Real.smoothTransition x
 
 /-- The derivative of the ramp is the smooth transition. -/
 theorem smoothRamp_hasDerivAt (t : ℝ) : HasDerivAt smoothRamp (Real.smoothTransition t) t := by
-  have hc : Continuous Real.smoothTransition := (Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).continuous
+  have hc := Real.smoothTransition.continuous
   exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable (μ := volume) 0 t)
     (hc.stronglyMeasurableAtFilter volume (𝓝 t)) hc.continuousAt
 
@@ -63,7 +69,7 @@ theorem smoothRamp_nonneg (t : ℝ) : 0 ≤ smoothRamp t := by
 /-- Beyond one the ramp is affine with slope one. -/
 theorem smoothRamp_affine {t : ℝ} (ht : 1 ≤ t) :
     smoothRamp t = smoothRamp 1 + (t - 1) := by
-  have hc : Continuous Real.smoothTransition := (Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).continuous
+  have hc := Real.smoothTransition.continuous
   have h := intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable (μ := volume) 0 1)
     (hc.intervalIntegrable (μ := volume) 1 t)
   have h1 : (∫ x in (1 : ℝ)..t, Real.smoothTransition x) = t - 1 := by
@@ -80,7 +86,7 @@ theorem smoothRamp_affine {t : ℝ} (ht : 1 ≤ t) :
 
 /-- The affine defect of the ramp is between zero and one. -/
 theorem smoothRamp_one_bounds : 0 ≤ smoothRamp 1 ∧ smoothRamp 1 ≤ 1 := by
-  have hc : Continuous Real.smoothTransition := (Real.smoothTransition.contDiff : ContDiff ℝ ∞ Real.smoothTransition).continuous
+  have hc := Real.smoothTransition.continuous
   constructor
   · exact intervalIntegral.integral_nonneg (by norm_num) (fun x _ => Real.smoothTransition.nonneg x)
   · have h := intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1)

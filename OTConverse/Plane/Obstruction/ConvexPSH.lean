@@ -4,7 +4,13 @@ public import KahlerExtension.Foundations.Pluripolar.DeepPoles
 public import KahlerExtension.Foundations.Plurisubharmonic.ScalePSH
 public import Mathlib.Analysis.Convex.Hull
 
-/-! # Convex combinations of finite plurisubharmonic functions -/
+/-!
+# Convex combinations of finite plurisubharmonic functions
+
+Passing to the convex hull preserves the uniform bounds needed for the pole construction. A
+common lower bound at a single point prevents the resulting pole function from being
+identically minus infinity.
+-/
 
 public section
 noncomputable section

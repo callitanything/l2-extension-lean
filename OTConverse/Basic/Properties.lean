@@ -12,9 +12,17 @@ Definitions 1.1 and 1.2 and the conditions in Theorems 1.3 and 1.4 of
 *A Converse to the Ohsawa–Takegoshi Extension Theorem for Bounded Domains*.
 
 We parametrize an affine section by a linear isometry followed by a translation.
-The model space may have dimension zero. We use extended-real-valued weights,
-including the constant negative infinite weight, with zero density at zeros of
-the given function. All costs are finite and independent of the ambient dimension.
+The model space may have dimension zero. A holomorphic function is a total
+function with a proof of `DifferentiableOn ℂ` on the specified open set.
+All agreement conditions concern the entire intersection with the section.
+
+The weights are extended-real-valued. They may be identically minus infinity
+on a component. The density at a zero of the datum is then zero. See
+`OTConverse.Basic.Conventions` for comparison with nontrivial weights.
+
+The distinction between `ExtendsLines` and `HasOTAt` concerns both the
+allowed sections and the bound on the extension. All costs are finite
+and independent of the ambient dimension.
 -/
 
 @[expose] public section
@@ -72,7 +80,7 @@ structure Presentation (D G A : Set E) : Prop where
 
 /-- A schlicht envelope, characterized by pseudoconvexity and simultaneous
 holomorphic extension. The universal property for Riemann domains is proved
-separately. -/
+by `IsEnvelope.existsUnique_map` in `OTConverse.Envelope.Universal`. -/
 structure IsEnvelope (D G : Set E) : Prop where
   /-- The envelope is pseudoconvex. -/
   pseudoconvex : IsPseudoconvex G
@@ -111,11 +119,13 @@ def HasOTAt (cost : ℕ → ℝ → ℝ≥0) (D : Set E) (φ : E → EReal) : Pr
       HasExtensionEstimate (complexVolume E) (complexVolume S) D (sectionMap a L) φ
         (cost k (diam D))
 
-/-- Property OT of Definition 1.1. -/
+/-- Property (OT) of Definition 1.1. One family of constants works for
+all plurisubharmonic weights on the domain. -/
 def HasOT (cost : ℕ → ℝ → ℝ≥0) (D : Set E) : Prop :=
   ∀ φ : E → EReal, IsPSHOn φ D → HasOTAt cost D φ
 
-/-- The property for weights bounded above in Definition 1.1. -/
+/-- Property (OTb) of Definition 1.1. The upper bound can depend on the
+weight, but the constants in the estimates cannot. -/
 def HasBoundedOT (cost : ℕ → ℝ → ℝ≥0) (D : Set E) : Prop :=
   ∀ φ : E → EReal, IsPSHOn φ D → BoundedAboveOn φ D → HasOTAt cost D φ
 
@@ -127,7 +137,8 @@ def ExtendsLines (D : Set E) (φ : E → EReal) : Prop :=
       weightedIntegral (complexVolume ℂ) (sectionMap a L ⁻¹' D) f (φ ∘ sectionMap a L) < ∞ →
       ∃ F : E → ℂ, DifferentiableOn ℂ F D ∧ EqOn (F ∘ sectionMap a L) f (sectionMap a L ⁻¹' D)
 
-/-- Condition (b) of Theorem 1.3. -/
+/-- Condition (b) of Theorem 1.3. Every plurisubharmonic weight passes
+the qualitative line test, including the zero weight. -/
 def ExtendsWeightedLines (D : Set E) : Prop :=
   ∀ φ : E → EReal, IsPSHOn φ D → ExtendsLines D φ
 

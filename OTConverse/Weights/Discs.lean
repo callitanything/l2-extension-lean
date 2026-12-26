@@ -1,7 +1,9 @@
 module
 
-public import OTConverse.Envelope.Propagation
+public import OTConverse.Basic.Coordinates
+public import OTConverse.Lines.Geometry
 public import OTConverse.Plane.Removal
+public import KahlerExtension.Foundations.Plurisubharmonic.UpperCompact
 import Mathlib.Analysis.Complex.AbsMax
 
 /-!

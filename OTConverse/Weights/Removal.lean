@@ -6,6 +6,8 @@ public import KahlerExtension.Foundations.Plurisubharmonic.Comparison
 public import OTConverse.Weights.Removal.LineMean
 public import OTConverse.Weights.Removal.CenterMean
 public import KahlerExtension.Foundations.Plurisubharmonic.Congr
+public import KahlerExtension.Foundations.Plurisubharmonic.ScalePSH
+import Mathlib.Data.EReal.Inv
 
 /-!
 # Plurisubharmonic removal
@@ -75,5 +77,29 @@ theorem LineDefects.extend_psh (h : LineDefects D G) (hD : IsOpen D) (hG : IsOpe
       exact directional_mean_at_original h hD hp hBG hnD hnB hBM hnshift
     exact deficit_mean_of_center_limit isOpen_ball (hψusc.upperSemicontinuousOn B)
       hd hxlim hshift hval hmeans
+
+omit [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] in
+/-- A plurisubharmonic majorant on `G` supplies the local upper bounds for
+removal. The extension agrees with `φ` on `D` even if the majorant does not. -/
+theorem LineDefects.extend_psh_of_le (h : LineDefects D G) (hD : IsOpen D) (hG : IsOpen G)
+    (hs : D ⊆ G) (hp : IsPSHOn φ D) {ψ : E → EReal} (hψ : IsPSHOn ψ G)
+    (hle : ∀ y ∈ D, φ y ≤ ψ y) :
+    ∃ v : E → EReal, IsPSHOn v G ∧ EqOn v φ D := by
+  apply h.extend_psh hD hG hs hp
+  intro x hx
+  obtain ⟨M, hM, _⟩ := EReal.exists_between_coe_real (hψ.2.1 x hx.1)
+  obtain ⟨U, hU, hu⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp (hψ.1 x hx.1 _ hM)
+  exact ⟨U, hU, M, fun y hy => (hle y hy.2).trans (le_of_lt (hu ⟨hy.1, hs hy.2⟩))⟩
+
+omit [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] in
+/-- A majorant of a positive multiple is enough for removal, even when
+the weight has poles. Apply removal to the scaled weight and scale back. -/
+theorem LineDefects.extend_psh_of_pos_mul_le (h : LineDefects D G) (hD : IsOpen D)
+    (hG : IsOpen G) (hs : D ⊆ G) (hp : IsPSHOn φ D) {t : ℝ} (ht : 0 < t)
+    {ψ : E → EReal} (hψ : IsPSHOn ψ G) (hle : ∀ y ∈ D, (t : EReal) * φ y ≤ ψ y) :
+    ∃ v : E → EReal, IsPSHOn v G ∧ EqOn v φ D := by
+  obtain ⟨v, hv, heq⟩ := h.extend_psh_of_le hD hG hs (hp.pos_mul ht) hψ hle
+  refine ⟨_, hv.pos_mul (inv_pos.mpr ht), fun y hy => ?_⟩
+  simp only [heq hy, ← mul_assoc, ← EReal.coe_mul, inv_mul_cancel₀ ht.ne', EReal.coe_one, one_mul]
 
 end OTConverse

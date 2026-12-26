@@ -1,5 +1,6 @@
 module
 
+public import OTConverse.Basic.Coordinates
 public import OTConverse.Envelope.Holomorphy
 public import OTConverse.Lines.Dense
 public import OTConverse.Plane.Obstruction
@@ -24,11 +25,6 @@ namespace OTConverse
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   {D V W : Set E}
-
-/-- The affine parametrization of a complex section is holomorphic. -/
-theorem differentiable_sectionMap {S : Type} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
-    (a : E) (L : S →ₗᵢ[ℂ] E) : Differentiable ℂ (sectionMap a L) :=
-  L.toContinuousLinearMap.differentiable.const_add a
 
 /-- A connected open piece of a line in a continuation region has
 polar defect if it meets the patch of agreement. -/

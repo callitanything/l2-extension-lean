@@ -3,7 +3,13 @@ module
 public import OTConverse.Weights.Removal.LineEnvelope
 public import KahlerExtension.Foundations.Pluripolar.NullPole
 
-/-! # Circular means along complex lines -/
+/-!
+# Circular means along complex lines
+
+Restrict to the affine line through the center and apply removal on the preimage of the
+ambient ball. The center belongs to the original domain, so this part of the section is
+governed by the line defect hypothesis.
+-/
 
 public section
 noncomputable section
@@ -116,7 +122,6 @@ theorem line_mean_at_original (h : LineDefects D G) (hD : IsOpen D)
     rw [hL ((a : ℂ) • w)]
   rw [← heq]
   exact hle
-
 
 /-- At an original point, the upper extension satisfies the submean inequality in every complex
 direction on a disc contained in a uniformly bounded ambient ball. -/

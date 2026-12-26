@@ -129,7 +129,8 @@ theorem ball_subset_of_shell {E : Type} [NormedAddCommGroup E] [InnerProductSpac
     exact EReal.coe_le_coe_iff.mp (hM _ (hcircle n ζ))
   have htn : Tendsto t atTop (𝓝 ρ) := by
     have hden : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
-      Filter.tendsto_atTop_mono (fun n : ℕ => le_add_of_nonneg_right (by norm_num : (0 : ℝ) ≤ 1)) tendsto_natCast_atTop_atTop
+      Filter.tendsto_atTop_mono (fun n : ℕ => le_add_of_nonneg_right (by norm_num : (0 : ℝ) ≤ 1))
+        tendsto_natCast_atTop_atTop
     have hfrac : Tendsto (fun n : ℕ => (1 / 4 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop hden
     simpa [t] using tendsto_const_nhds.add hfrac

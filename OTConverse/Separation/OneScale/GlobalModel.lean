@@ -3,7 +3,12 @@ module
 public import OTConverse.Separation.OneScale.StripSum
 public import OTConverse.Separation.OneScale.SmoothPatch
 
-/-! # Global smooth model at one scale -/
+/-!
+# Global smooth model at one scale
+
+The model equals the quadratic function near the origin. Smooth patching joins it to a sum
+of strip functions outside the central region, preserving nonnegativity of the Levi form.
+-/
 
 public section
 
@@ -81,7 +86,8 @@ theorem exists_barrier_global_model (n : ℕ) {δ : ℝ} (hδ : 0 < δ)
     · exact hxV.le
   have hflev (x : E) (_ : x ∈ R) (v : E) : 0 ≤ leviValue f x v := by
     have hn : ContDiff ℝ 2 (fun x : E => ‖x‖ ^ 2) := contDiff_id.norm_sq ℂ
-    have he := leviValue_add (p := x) (contDiff_const : ContDiff ℝ 2 (fun _ : E => (1 : ℝ))).contDiffAt hn.contDiffAt v
+    have he := leviValue_add (p := x)
+      (contDiff_const : ContDiff ℝ 2 (fun _ : E => (1 : ℝ))).contDiffAt hn.contDiffAt v
     have he' : leviValue f x v = ‖v‖ ^ 2 := by
       change leviValue (fun x : E => 1 + ‖x‖ ^ 2) x v = _
       rw [he, leviValue_const, zero_add]

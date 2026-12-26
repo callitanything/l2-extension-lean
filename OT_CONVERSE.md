@@ -6,21 +6,93 @@
 
 The first two theorems work in any complex inner product space `E : Type` of finite dimension at least two, with its Borel measurable space. `IsBoundedDomain D` means that $D$ is open, connected, nonempty and bounded. The third theorem constructs an example in `EuclideanSpace ℂ (Fin n)` for each $n\ge 2$.
 
-Each of the first two theorems returns an equivalence of three conditions (`List.TFAE`) and a further conclusion about the envelope. The entries below use the one-based indexing of `List.TFAE.out`. For example, the following proof obtains the quantitative estimate from the qualitative line test, without assuming any analytic theorem about extension.
+Theorems 1.3 and 1.4 each return `List.TFAE` in the order printed in the manuscript, together with a further conclusion about the envelope. Use the named implications below when you need only one direction. For example, the two line tests give the following estimates with explicit constants.
 
 ```lean
-import OTConverse
+import OTConverse.Weights.Equivalence
 
-open Module OTConverse
+open OTConverse
+
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+  [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] {D : Set E}
+
+example (hD : IsBoundedDomain D) (hl : ExtendsWeightedLines D) : HasOT otConstant D :=
+  hl.hasOT hD isOTConstant_otConstant
+
+example (hD : IsBoundedDomain D) (hl : ExtendsLines D (fun _ => 0)) :
+    HasBoundedOT otConstant D :=
+  hl.hasBoundedOT hD isOTConstant_otConstant
+```
+
+The dimension restriction enters when one deduces the line tests from estimates in positive codimension. The two implications above do not need it.
+
+## Using the results
+
+| Given | Goal | Declaration |
+|---|---|---|
+| Estimates for all weights | Qualitative line extension for all weights | `HasOT.lines` |
+| Estimates for bounded-above weights | Unweighted line extension | `HasBoundedOT.lines` |
+| Unweighted line extension | The envelope and its presentation | `envelope_of_lines` |
+| A presentation and extension of all weights | Estimates for all weights | `Presentation.hasOT` |
+| A presentation alone | Estimates for bounded-above weights | `Presentation.hasBoundedOT` |
+| One weight extended to the ambient domain of a presentation | Estimates for that weight | `Presentation.transfer` |
+| A presentation by the envelope and one weight that fails to extend | Separation of the two properties | `Presentation.separates_of_nonextension` |
+
+### One weight
+
+Assume the unweighted line test and fix a plurisubharmonic weight. The point bound may depend on that weight. Given such a bound, `HasPointEstimate.lines` yields qualitative extension for the same weight. Conversely, a single datum with no holomorphic extension rules out a uniform point estimate.
+
+```lean
+import OTConverse.Weights.Equivalence
+
+open Module KahlerExtension OTConverse
 
 example {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E]
-    {D : Set E} (hD : IsBoundedDomain D) (hd : 2 ≤ finrank ℂ E)
-    (hl : ExtendsWeightedLines D) : HasOT otConstant D :=
-  ((converse hD hd isOTConstant_otConstant).1.out 2 1).mp hl
+    {D : Set E} {φ : E → EReal} (hD : IsBoundedDomain D) (hd : 2 ≤ finrank ℂ E)
+    (hl : ExtendsLines D (fun _ => 0)) (hp : IsPSHOn φ D)
+    (hbad : ¬ ExtendsLines D φ) : ¬ HasPointEstimate D φ :=
+  fun hpoint => hbad (hpoint.lines hD hd hl hp)
 ```
 
-### Quantifiers and conventions
+For the full estimate use `HasPointEstimate.hasOTAt` or `ExtendsLines.hasOTAt`. For just the extension of the weight use `HasPointEstimate.extend_weight` or `ExtendsLines.extend_weight`. Going from the estimate to the tests uses `HasOTAt.points` and `HasOTAt.lines`.
+
+### Imports for specific tasks
+
+Each listed module can be imported directly. Use `import OTConverse` to obtain all the results.
+
+| Task | Module under `OTConverse.` | Entry points |
+|---|---|---|
+| State the properties without importing their proofs | [Basic.Properties](OTConverse/Basic/Properties.lean) | `HasOTAt`, `ExtendsLines`, `Presentation` |
+| Work with a Mathlib affine subspace | [Basic.Coordinates](OTConverse/Basic/Coordinates.lean) | `range_sectionMap_direction`, `HasOTAt.affine` |
+| Use an explicit constant | [Basic.Constant](OTConverse/Basic/Constant.lean) | `otConstant`, `isOTConstant_otConstant` |
+| Detect polar sets by continuation from a patch | [Plane.Obstruction](OTConverse/Plane/Obstruction.lean) | `polar_of_continuation` |
+| Map a Riemann domain to a schlicht envelope | [Envelope.Universal](OTConverse/Envelope/Universal.lean) | `IsEnvelope.existsUnique_map` |
+| Transfer an estimate with its original constant | [Sections.Transfer](OTConverse/Sections/Transfer.lean) | `Presentation.transfer` |
+| Extend a weight using a local upper bound or a majorant | [Weights.Removal](OTConverse/Weights/Removal.lean) | `LineDefects.extend_psh`, `LineDefects.extend_psh_of_le` |
+| Extend a weight when functions of finite weighted norm continue | [Weights.Continuation](OTConverse/Weights/Continuation.lean) | `HasPointEstimate.extend_weight_of_continuation`, `ExtendsWeightedL2.extend_weight_plane` |
+| Pass between tests, envelopes and estimates | [Weights.Equivalence](OTConverse/Weights/Equivalence.lean) | `oneWeight` and its named implications |
+| Apply the separation criterion to another example | [Separation.Criterion](OTConverse/Separation/Criterion.lean) | `Presentation.separates_of_nonextension`, `PolarBump.separates` |
+| Extract the example with its normalization | [Separation.Construction](OTConverse/Separation/Construction.lean) | `exists_normalized_polar_bump` |
+
+### The example in Theorem 1.5
+
+The theorem `separation` supplies all the stated conclusions at once. The normalized construction additionally gives `1 ≤ u 0` and `u z = 0` for `2 ≤ ‖z‖`. To use those values, obtain a proof of [`PolarBump A u`](OTConverse/Separation/Bump.lean). Its fields include `compact`, `polar`, `psh`, `smooth`, `one_le` and `vanishes`.
+
+```lean
+import OTConverse.Separation.Construction
+
+open OTConverse
+
+example (n : ℕ) (hn : 2 ≤ n) :
+    let E := EuclideanSpace ℂ (Fin n)
+    ∃ (A : Set E) (u : E → ℝ), PolarBump A u ∧ 0 < u 0 ∧
+      ∀ z : E, 2 ≤ ‖z‖ → u z = 0 := by
+  obtain ⟨A, u, h⟩ := exists_normalized_polar_bump n hn
+  exact ⟨A, u, h, zero_lt_one.trans_le h.one_le, h.vanishes⟩
+```
+
+## Quantifiers and conventions
 
 - [Properties](OTConverse/Basic/Properties.lean) gives the definitions. A section has coordinates $z\mapsto a+Lz$ with $L$ a complex linear isometry. [Coordinates](OTConverse/Basic/Coordinates.lean) proves both directions of this parametrization (`affine_range` and `exists_sectionMap`), including the line case `exists_line_sectionMap`. The theorem `HasOTAt.affine` applies the estimate to a Mathlib `AffineSubspace` using its direction subspace.
 - The condition on the codimension is $k>0$ and $\dim S+k=\dim E$, where $S$ is the model space of the section. The [measure](KahlerExtension/Foundations/AffineSection/Volume.lean) is Lebesgue measure of the underlying real inner product space. `complexVolume_preserving` gives invariance under a change of orthonormal coordinates and `complexVolume_point` gives unit mass in dimension zero. Holomorphic functions are total functions with `DifferentiableOn ℂ` on the given open set. Agreement is required on the full intersection, including every component.
@@ -36,7 +108,7 @@ example {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 ## Correspondence
 
-In the table, `A` is the removed set, denoted by $E$ in the manuscript. `ExtendsPSH`, `ExtendsHolomorphic` and `IsPSHOn` belong to `KahlerExtension`. The other unqualified names belong to `OTConverse`.
+Entry numbers are one-based, as in `List.TFAE.out`. In the table, `A` is the removed set, denoted by $E$ in the manuscript. `ExtendsPSH`, `ExtendsHolomorphic` and `IsPSHOn` belong to `KahlerExtension`. The other unqualified names belong to `OTConverse`.
 
 | Statement | Lean representation or proof | Scope |
 |---|---|---|

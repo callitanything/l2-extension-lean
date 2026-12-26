@@ -40,7 +40,6 @@ theorem abs_le_integral_abs_deriv {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) {a b
     have hm := intervalIntegral.integral_mono_interval hyy.1 h' hxy.2 hnon hi
     exact hs.trans hm
 
-
 /-- A function with a zero in an interval has a fixed deficit-or-variation lower bound. -/
 theorem interval_deficit_or_variation {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) {a b y : ℝ}
     (hy : y ∈ Icc a b) (hgy : g y = 0) :

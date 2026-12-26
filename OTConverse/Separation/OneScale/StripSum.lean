@@ -3,7 +3,12 @@ module
 public import OTConverse.Separation.OneScale.SmoothStrip
 public import OTConverse.Separation.OneScale.BarrierRegion
 
-/-! # Sums of smooth plurisubharmonic strips -/
+/-!
+# Sums of smooth plurisubharmonic strips
+
+Each strip function is positive on its barrier and vanishes off the strip. A finite sum
+gives one function that is positive along the entire boundary of the region to be patched.
+-/
 
 public section
 

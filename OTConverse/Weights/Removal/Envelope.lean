@@ -4,7 +4,12 @@ public import OTConverse.Basic.Properties
 public import KahlerExtension.Foundations.Plurisubharmonic.PSH
 public import Mathlib.Topology.Order.LiminfLimsup
 
-/-! # Upper semicontinuous extension from an open set -/
+/-!
+# Upper semicontinuous extension from an open set
+
+`upperExtension D φ` takes the limsup along `D`. Its upper semicontinuity and agreement on
+`D` are topological facts. Local upper bounds at omitted points keep it below plus infinity.
+-/
 
 @[expose] public section
 noncomputable section
@@ -51,24 +56,18 @@ theorem upperSemicontinuous_upperExtension (D : Set E) (φ : E → EReal) :
     exact le_of_lt hh
   exact (upperExtension_le_of_eventually_le hyb).trans_lt hdc
 
+/-- At a point of the original set, its value is bounded by its upper extension. -/
+theorem le_upperExtension_of_mem {x : E} (hx : x ∈ D) : φ x ≤ upperExtension D φ x := by
+  have hh : ∃ᶠ y in pure x, φ x ≤ φ y := Filter.frequently_pure.mpr le_rfl
+  exact Filter.le_limsup_of_frequently_le (hh.filter_mono (pure_le_nhdsWithin hx))
+    (by isBoundedDefault)
+
 /-- The upper extension of a function upper semicontinuous on a set agrees with it there. -/
 theorem upperExtension_eq_on (hφ : UpperSemicontinuousOn φ D) :
     EqOn (upperExtension D φ) φ D := by
   intro x hx
-  have hle : upperExtension D φ x ≤ φ x := by
-    exact (upperSemicontinuousWithinAt_iff_limsup_le.mp (hφ x hx))
-  have hge : φ x ≤ upperExtension D φ x := by
-    have hh : ∃ᶠ y in pure x, φ x ≤ φ y := Filter.frequently_pure.mpr le_rfl
-    exact Filter.le_limsup_of_frequently_le (hh.filter_mono (pure_le_nhdsWithin hx)) (by isBoundedDefault)
-  exact le_antisymm hle hge
-
-
-
-
-/-- At a point of the original set, its value is bounded by its upper extension. -/
-theorem le_upperExtension_of_mem {x : E} (hx : x ∈ D) : φ x ≤ upperExtension D φ x := by
-  have hh : ∃ᶠ y in pure x, φ x ≤ φ y := Filter.frequently_pure.mpr le_rfl
-  exact Filter.le_limsup_of_frequently_le (hh.filter_mono (pure_le_nhdsWithin hx)) (by isBoundedDefault)
+  exact le_antisymm (upperSemicontinuousWithinAt_iff_limsup_le.mp (hφ x hx))
+    (le_upperExtension_of_mem hx)
 
 /-- The upper extension is monotone in the set along which the limit is taken. -/
 theorem upperExtension_mono_set {A B : Set E} (h : A ⊆ B) (φ : E → EReal) (x : E) :
@@ -84,7 +83,8 @@ theorem upperExtension_le_of_usc_majorant {g : E → EReal} (hg : UpperSemiconti
     exact h y hy
   have hi : upperExtension D φ x ≤ Filter.limsup g (𝓝[D] x) :=
     Filter.limsup_le_limsup he (by isBoundedDefault) (by isBoundedDefault)
-  exact hi.trans (upperSemicontinuousWithinAt_iff_limsup_le.mp (UpperSemicontinuousAt.upperSemicontinuousWithinAt D (hg.upperSemicontinuousAt x)))
+  have hgD := UpperSemicontinuousAt.upperSemicontinuousWithinAt D (hg.upperSemicontinuousAt x)
+  exact hi.trans (upperSemicontinuousWithinAt_iff_limsup_le.mp hgD)
 
 /-- A non-bottom upper-limit value is realized by a sequence in the original set, eventually. -/
 theorem upperExtension_exists_seq [FirstCountableTopology E] {x : E}

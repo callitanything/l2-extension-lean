@@ -5,7 +5,13 @@ public import KahlerExtension.Foundations.Weak.Weyl
 public import OTConverse.Plane.LocalPoles.Cutoff
 public import OTConverse.Plane.Removal.WeakCR
 
-/-! # Polar compact sets from local weak removal -/
+/-!
+# Polar compact sets from local weak removal
+
+The first step converts weak removability to holomorphic continuation and then uses
+`polar_of_continuation`. For a local pole function, the small-energy cutoffs provide the
+required weak removability.
+-/
 
 public section
 noncomputable section

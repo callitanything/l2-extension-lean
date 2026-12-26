@@ -38,15 +38,14 @@ theorem localized_barD_energy {φ : ℕ → ℂ → ℝ} {η : ℂ → ℝ} {K T
       (continuous_const.mul ((hp.continuous_fderiv (by norm_num)).clm_apply continuous_const))
   have hdm (n : ℕ) : AEStronglyMeasurable (d n) ((complexVolume ℂ).restrict T) :=
     ((hdcont n).aestronglyMeasurable).indicator hK
-  have heint (n : ℕ) : Integrable (e n) (complexVolume ℂ) := by
-    have hfd (v : ℂ) : Continuous (fun z => fderiv ℝ (φ n) z v) :=
-      ((hφ n).continuous_fderiv (by norm_num)).clm_apply continuous_const
-    exact (hη.continuous.mul (((hfd 1).pow 2).add ((hfd (Complex.I • (1 : ℂ))).pow 2))).integrable_of_hasCompactSupport hc.mul_right
+  have heint (n : ℕ) : Integrable (e n) (complexVolume ℂ) :=
+    integrable_weighted_energy (hφ n) (by norm_num) hη.continuous hc
   have henon (n : ℕ) (z : ℂ) : 0 ≤ e n z :=
     mul_nonneg (hη0 z) (add_nonneg (sq_nonneg _) (sq_nonneg _))
   have hdle (n : ℕ) (z : ℂ) : ‖d n z‖ ^ 2 ≤ e n z := by
     by_cases hz : z ∈ K
-    · simp only [d, indicator_of_mem hz, norm_barD_ofReal_sq ((hφ n).differentiable (by norm_num) z), e, hηK z hz, one_mul]
+    · simp only [d, indicator_of_mem hz,
+        norm_barD_ofReal_sq ((hφ n).differentiable (by norm_num) z), e, hηK z hz, one_mul]
       exact le_rfl
     · simpa [d, hz] using henon n z
   have hdi (n : ℕ) : Integrable (fun z => ‖d n z‖ ^ 2) ((complexVolume ℂ).restrict T) := by

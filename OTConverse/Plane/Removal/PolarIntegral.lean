@@ -54,7 +54,6 @@ theorem polar_rectangle_integral_le {F : ℂ → ℝ} (hF : Continuous F)
     _ ≤ ∫⁻ p in polarCoord.target, ENNReal.ofReal p.1 * ENNReal.ofReal (F (Complex.polarCoord.symm p)) :=
       lintegral_mono_set hsub
 
-
 /-- A uniform lower bound on circle integrals yields a positive lower bound for the planar integral. -/
 theorem polar_integral_lower_bound {F : ℂ → ℝ} (hF : Continuous F)
     (hc : HasCompactSupport F) (hF0 : ∀ z, 0 ≤ F z) {a b c : ℝ}

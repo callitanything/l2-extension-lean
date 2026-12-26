@@ -4,7 +4,12 @@ public import OTConverse.Separation.OneScale.Strip
 public import OTConverse.Separation.OneScale.ConvexProfile
 public import KahlerExtension.Foundations.Potentials.Pluriharmonic
 
-/-! # Smooth plurisubharmonic strip functions -/
+/-!
+# Smooth plurisubharmonic strip functions
+
+Compose a holomorphic function with a strip construction and smooth the positive part. The
+result is smooth across the edge of the strip and retains a nonnegative Levi form.
+-/
 
 public section
 

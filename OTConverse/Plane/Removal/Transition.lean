@@ -55,12 +55,6 @@ theorem transition_energy_tendsto_zero {u : ℕ → ℂ → ℝ} {η : ℂ → �
     rw [Real.norm_eq_abs] at hh'
     dsimp [L]
     linarith [le_abs_self C]
-  have hint (n : ℕ) (f : ℂ → ℝ) (hf : ContDiff ℝ 2 f) :
-      Integrable (fun z => η z * ((fderiv ℝ f z (1 : ℂ)) ^ 2 +
-      (fderiv ℝ f z (Complex.I • (1 : ℂ))) ^ 2)) (complexVolume ℂ) := by
-    have hfd (v : ℂ) : Continuous (fun z => fderiv ℝ f z v) :=
-      (hf.continuous_fderiv (by norm_num)).clm_apply continuous_const
-    exact (hη.continuous.mul (((hfd 1).pow 2).add ((hfd (Complex.I • (1 : ℂ))).pow 2))).integrable_of_hasCompactSupport hc.mul_right
   have hup : Tendsto (fun n => L ^ 2 * ∫ z, η z * ((fderiv ℝ (u n) z (1 : ℂ)) ^ 2 +
       (fderiv ℝ (u n) z (Complex.I • (1 : ℂ))) ^ 2) ∂complexVolume ℂ) atTop (𝓝 0) := by
     simpa using he.const_mul (L ^ 2)
@@ -75,12 +69,14 @@ theorem transition_energy_tendsto_zero {u : ℕ → ℂ → ℝ} {η : ℂ → �
       L ^ 2 * ∫ z, η z * ((fderiv ℝ (u n) z (1 : ℂ)) ^ 2 +
       (fderiv ℝ (u n) z (Complex.I • (1 : ℂ))) ^ 2) ∂complexVolume ℂ
     rw [← integral_const_mul]
-    apply integral_mono (hint n (g n) (hg n)) ((hint n (u n) (hu n)).const_mul (L ^ 2))
+    apply integral_mono (integrable_weighted_energy (hg n) (by norm_num) hη.continuous hc)
+      ((integrable_weighted_energy (hu n) (by norm_num) hη.continuous hc).const_mul (L ^ 2))
     intro z
     by_cases hz : z ∈ tsupport η
     · have h := hbound n z hz
       have hs : (deriv Real.smoothTransition (u n z + 3 / 2)) ^ 2 ≤ L ^ 2 := by
-        nlinarith [abs_nonneg (deriv Real.smoothTransition (u n z + 3 / 2)), sq_abs (deriv Real.smoothTransition (u n z + 3 / 2))]
+        nlinarith [abs_nonneg (deriv Real.smoothTransition (u n z + 3 / 2)),
+          sq_abs (deriv Real.smoothTransition (u n z + 3 / 2))]
       dsimp only
       rw [hder, hder]
       have hp := mul_nonneg (hη0 z) (add_nonneg (sq_nonneg (fderiv ℝ (u n) z (1 : ℂ)))

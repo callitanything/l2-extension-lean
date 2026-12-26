@@ -4,7 +4,12 @@ public import OTConverse.Separation.OneScale.GlobalModel
 public import OTConverse.Separation.OneScale.BarrierLocalization
 public import KahlerExtension.Foundations.MongeAmpere.RadialCut
 
-/-! # Localized smooth model at one scale -/
+/-!
+# Localized smooth model at one scale
+
+Cut the global model off near the unit sphere. The barrier localization estimates confine
+possible negative Levi values to a prescribed neighborhood of the exceptional set.
+-/
 
 public section
 
@@ -65,7 +70,8 @@ theorem exists_localized_barrier_model (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
   have hcenter_lev (x v : E) (hx : ‖x‖ ≤ barrierAlpha n / 16) : leviValue b x v = ‖v‖ ^ 2 := by
     rw [leviValue_congr_nhds (hcenter_event x hx)]
     have hn : ContDiff ℝ 2 (fun z : E => ‖z‖ ^ 2) := contDiff_id.norm_sq ℂ
-    have h := leviValue_add (p := x) (contDiff_const : ContDiff ℝ 2 (fun _ : E => (1 : ℝ))).contDiffAt hn.contDiffAt v
+    have h := leviValue_add (p := x)
+      (contDiff_const : ContDiff ℝ 2 (fun _ : E => (1 : ℝ))).contDiffAt hn.contDiffAt v
     rw [h, leviValue_const, zero_add]
     simpa using leviValue_norm_sub_sq (0 : E) x v
   have haway (x : E) (hx : ∀ y ∈ X, ε ≤ dist x y) (v : E) : 0 ≤ leviValue b x v := by
@@ -113,7 +119,9 @@ theorem exists_localized_barrier_model (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
   refine ⟨b, hbs, ?_, ?_, ?_, ?_, haway⟩
   · intro x
     exact mul_nonneg (hθbounds x).1 (hg0 x)
-  · have h0 : ‖(0 : E)‖ ≤ barrierAlpha n / 16 := by have := (barrierAlpha_bounds n).1; simpa using (show 0 ≤ barrierAlpha n / 16 by positivity)
+  · have h0 : ‖(0 : E)‖ ≤ barrierAlpha n / 16 := by
+      have := (barrierAlpha_bounds n).1
+      simpa using (show 0 ≤ barrierAlpha n / 16 by positivity)
     have he := (hcenter_event 0 h0).eq_of_nhds
     simpa using he.ge
   · intro x hx

@@ -2,7 +2,13 @@ module
 
 public import OTConverse.Separation.Iteration.Cluster
 
-/-! # The geometry of the iterative construction -/
+/-!
+# The geometry of the iterative construction
+
+`CoverStage.Step` records how one generation covers the preceding exceptional region while
+allowing thinner neighborhoods. Choosing a new radius after counting the centers lets the
+scale depend on the size of the line cover.
+-/
 
 @[expose] public section
 
@@ -68,7 +74,9 @@ theorem exists_stage_radius {E : Type} [NormedAddCommGroup E] [InnerProductSpace
   have hc := scaledCluster_compact Y r hX
   have hs := finiteSections_mono (scaledCluster_finite_sections Y hr hsec)
     (Nat.le_add_right _ 1)
-  obtain ⟨η, hη, hηcover⟩ := hcover hc hs (δ j (Y.card * m + 1) / 2) (by have := hδ j (Y.card * m + 1); positivity)
+  obtain ⟨η, hη, hηcover⟩ := hcover hc hs (δ j (Y.card * m + 1) / 2) (by
+    have := hδ j (Y.card * m + 1)
+    positivity)
   let t := min (η / 2) (r / 10)
   have ht : 0 < t := by dsimp [t]; positivity
   refine ⟨t, ht, min_le_right _ _, hηcover t ht.le ?_⟩

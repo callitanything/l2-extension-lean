@@ -3,7 +3,13 @@ module
 public import OTConverse.Separation.Iteration.Compensated
 public import KahlerExtension.Foundations.Plurisubharmonic.Local
 
-/-! # A locally stationary compensated limit -/
+/-!
+# A locally stationary compensated limit
+
+Off the intersection of the closed stage sets, every point has a neighborhood on which all
+sufficiently late partial sums agree. This gives smoothness of the limit without estimating
+a series of derivatives.
+-/
 
 public section
 

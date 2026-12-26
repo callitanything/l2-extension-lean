@@ -3,7 +3,13 @@ module
 public import OTConverse.Basic.Properties
 public import KahlerExtension.Cutoffs.LocalRemoval
 
-/-! # Consequences of the weak equation on balls -/
+/-!
+# Consequences of the weak equation on balls
+
+A weak solution on a ball gives a holomorphic representative. The constant function also
+detects the measure of the omitted part. Combining the two conclusions gives local removal
+on balls that meet the original domain.
+-/
 
 public section
 noncomputable section

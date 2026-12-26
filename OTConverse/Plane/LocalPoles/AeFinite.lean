@@ -4,7 +4,13 @@ public import KahlerExtension.Foundations.Pluripolar.NullPole
 public import KahlerExtension.Foundations.AffineSection.Volume
 public import Mathlib.MeasureTheory.Measure.OpenPos
 
-/-! # Almost-everywhere finiteness on a connected open set -/
+/-!
+# Almost-everywhere finiteness on a connected open set
+
+For a local pole function, being finite at one point is enough to apply the approximation
+argument almost everywhere. The proof propagates local almost-everywhere finiteness through
+the connected open set.
+-/
 
 public section
 noncomputable section

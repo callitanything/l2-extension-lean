@@ -1,9 +1,13 @@
 module
 
-public import KahlerExtension.Foundations.Plurisubharmonic.UpperCompact
-public import KahlerExtension.Foundations.Plurisubharmonic.MeanBound
+public import OTConverse.Basic.Plurisubharmonic
 
-/-! # A boundary upper bound controls the center of a disc -/
+/-!
+# A boundary upper bound controls the center of a disc
+
+The shell argument uses real-valued plurisubharmonic functions. Compactness
+of the disc supplies the auxiliary bound for `psh_disc_center_le_of_bound`.
+-/
 
 public section
 noncomputable section
@@ -26,28 +30,10 @@ theorem psh_disc_center_le {G : Set E} {u : E → ℝ}
   have hCG : C ⊆ G := by
     rintro z ⟨ζ, hζ, rfl⟩
     exact hd ζ (by simpa [mem_closedBall, dist_zero_right] using hζ)
-  obtain ⟨N₀, _, hN₀⟩ := hψ.compact_bound hC hCG
-  let N := max N₀ M
-  have hNM : M ≤ N := le_max_right _ _
-  have hN (ζ : ℂ) (hζ : ‖ζ‖ ≤ 1) : (u (x + ζ • v) : EReal) ≤ N := by
-    have hh := hN₀ (x + ζ • v) ⟨ζ, by simpa [mem_closedBall, dist_zero_right] using hζ, rfl⟩
-    exact hh.trans (by exact_mod_cast le_max_left N₀ M)
-  have hmean := hψ.2.2 x v hd N hN
-  have hlow : ENNReal.ofReal (N - M) ≤
-      ∫⁻ ζ : Circle, deficit N (fun z => (u z : EReal)) (x + (ζ : ℂ) • v) ∂circleLaw := by
-    calc
-      ENNReal.ofReal (N - M) = ∫⁻ _ : Circle, ENNReal.ofReal (N - M) ∂circleLaw := by simp
-      _ ≤ _ := by
-        apply lintegral_mono
-        intro ζ
-        simp only [deficit, ← EReal.coe_sub, EReal.real_coe_toENNReal]
-        exact ENNReal.ofReal_le_ofReal (by linarith [hb ζ])
-  have hcenter : ENNReal.ofReal (N - M) ≤ ENNReal.ofReal (N - u x) := by
-    simpa [deficit, ← EReal.coe_sub] using hlow.trans hmean
-  have hxN : u x ≤ N := by
-    have hh := hN 0 (by simp)
-    simpa using (EReal.coe_le_coe_iff.mp hh)
-  have hh := (ENNReal.ofReal_le_ofReal_iff (sub_nonneg.mpr hxN)).mp hcenter
-  linarith
+  obtain ⟨N, _, hN⟩ := hψ.compact_bound hC hCG
+  apply EReal.coe_le_coe_iff.mp
+  apply psh_disc_center_le_of_bound hψ hd (M := N)
+  · exact fun ζ hζ => hN _ ⟨ζ, by simpa using hζ, rfl⟩
+  · exact fun ζ => EReal.coe_le_coe_iff.mpr (hb ζ)
 
 end OTConverse

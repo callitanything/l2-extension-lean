@@ -5,7 +5,13 @@ public import KahlerExtension.Foundations.AffineSection.Volume
 public import KahlerExtension.Foundations.Potentials.Pluriharmonic
 public import KahlerExtension.Foundations.Plane.Square
 
-/-! # Local Dirichlet estimates for smooth subharmonic functions -/
+/-!
+# Local Dirichlet estimates for smooth subharmonic functions
+
+The Levi form of the square controls the gradient term. Moving derivatives to a compactly
+supported test function makes it possible to pass to the limit without pointwise convergence
+of the gradients.
+-/
 
 public section
 noncomputable section
@@ -15,6 +21,17 @@ open scoped ContDiff
 open KahlerExtension
 
 namespace OTConverse
+
+/-- A compactly supported continuous weight makes the Dirichlet energy
+density of a continuously differentiable planar function integrable. -/
+theorem integrable_weighted_energy {f η : ℂ → ℝ} {k : WithTop ℕ∞}
+    (hf : ContDiff ℝ k f) (hk : k ≠ 0) (hη : Continuous η) (hc : HasCompactSupport η) :
+    Integrable (fun z => η z * ((fderiv ℝ f z (1 : ℂ)) ^ 2 +
+      (fderiv ℝ f z (Complex.I • (1 : ℂ))) ^ 2)) (complexVolume ℂ) := by
+  have hfd (v : ℂ) : Continuous (fun z => fderiv ℝ f z v) :=
+    (hf.continuous_fderiv hk).clm_apply continuous_const
+  exact (hη.mul (((hfd 1).pow 2).add ((hfd (Complex.I • (1 : ℂ))).pow 2)))
+    |>.integrable_of_hasCompactSupport hc.mul_right
 
 /-- A nonnegative subharmonic function controls its directional energy by the Levi form of its
 square, after multiplication by a nonnegative compactly supported test. -/
@@ -28,11 +45,8 @@ theorem energy_le_levi_integral {w η : ℂ → ℝ} (hw : ContDiff ℝ 2 w)
   let A : ℂ → ℝ := fun z => η z * ((fderiv ℝ w z (1 : ℂ)) ^ 2 +
       (fderiv ℝ w z (Complex.I • (1 : ℂ))) ^ 2)
   let B : ℂ → ℝ := fun z => 2 * (η z * leviValue (fun x => w x ^ 2) z (1 : ℂ))
-  have hw' : ContDiff ℝ 1 w := hw.of_le (by norm_num)
-  have hfd (v : ℂ) : Continuous (fun z => fderiv ℝ w z v) :=
-    (hw'.continuous_fderiv (by norm_num)).clm_apply continuous_const
-  have hA : Integrable A (complexVolume ℂ) := by
-    exact (hη.continuous.mul (((hfd 1).pow 2).add ((hfd (Complex.I • (1 : ℂ))).pow 2))).integrable_of_hasCompactSupport hc.mul_right
+  have hA : Integrable A (complexVolume ℂ) :=
+    integrable_weighted_energy hw (by norm_num) hη.continuous hc
   have hB : Integrable B (complexVolume ℂ) := by
     have hcont := continuous_leviValue (hw.pow 2) (1 : ℂ)
     exact ((hη.continuous.mul hcont).integrable_of_hasCompactSupport hc.mul_right).const_mul 2
@@ -49,7 +63,6 @@ theorem energy_le_levi_integral {w η : ℂ → ℝ} (hw : ContDiff ℝ 2 w)
     · simp [A, B, image_eq_zero_of_notMem_tsupport hz]
   have hi := integral_mono hA hB hpoint
   simpa [A, B, integral_const_mul] using hi
-
 
 /-- A uniformly bounded sequence of nonnegative subharmonic functions converging almost everywhere
  to a constant has vanishing local directional Dirichlet energy. -/

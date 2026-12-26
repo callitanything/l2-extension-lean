@@ -3,7 +3,12 @@ module
 public import OTConverse.Separation.OneScale.CircleZeros
 public import KahlerExtension.Foundations.Levi.LeviNorm
 
-/-! # Intersections of complex lines with a sphere -/
+/-!
+# Intersections of complex lines with a sphere
+
+A line cuts the unit sphere in a circle, a point, or the empty set. In the circle case the
+zero count for the real part of a polynomial bounds the size of each barrier section.
+-/
 
 public section
 

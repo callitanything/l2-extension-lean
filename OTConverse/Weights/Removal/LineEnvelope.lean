@@ -8,7 +8,13 @@ public import OTConverse.Weights.Removal.ShiftDisc
 public import KahlerExtension.Foundations.Plurisubharmonic.Comparison
 public import KahlerExtension.Foundations.Plurisubharmonic.MeanBound
 
-/-! # Upper extensions across a pole set on a complex line -/
+/-!
+# Upper extensions across a pole set on a complex line
+
+Add a positive multiple of a nonpositive pole function to produce a minorant.
+Choose the coefficients after the approximating centers so that the added term
+tends to zero there, even when the pole function has no uniform lower bound.
+-/
 
 public section
 noncomputable section
@@ -33,7 +39,6 @@ theorem ereal_add_pos_mul_nonpos (a u : EReal) {ε : ℝ} (hε : 0 < ε) (hu : u
     | coe a =>
       rw [← EReal.coe_mul, ← EReal.coe_add]
       exact_mod_cast (show a + ε * u ≤ a by nlinarith)
-
 
 /-- The upper-limit extension across a pole set is plurisubharmonic, provided the original function
 is bounded above and the pole function is nonpositive. -/

@@ -44,7 +44,8 @@ private theorem logAverage_le (hK : IsCompact K)
     exact le_trans (max_le hδR (hR a b)) (by linarith)
   have hn : 0 ≤ᵐ[μ] fun b => A * (Real.log (2 * R) - g b) :=
     .of_forall fun b => mul_nonneg hA (sub_nonneg.mpr (hbound b))
-  have hi' : Integrable (fun b => A * (Real.log (2 * R) - g b)) μ := ((integrable_const (μ := μ) (Real.log (2 * R))).sub hi).const_mul A
+  have hi' : Integrable (fun b => A * (Real.log (2 * R) - g b)) μ :=
+    ((integrable_const (μ := μ) (Real.log (2 * R))).sub hi).const_mul A
   rw [← ofReal_integral_eq_lintegral_ofReal hi' hn]
   apply ENNReal.ofReal_le_ofReal
   simp only [integral_const_mul, integral_sub (integrable_const _) hi,

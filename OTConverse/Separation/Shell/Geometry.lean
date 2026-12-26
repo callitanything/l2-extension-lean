@@ -2,7 +2,13 @@ module
 
 public import KahlerExtension.Foundations.AffineSection.PlaneOrth
 
-/-! # Orthogonal coordinates for a spherical shell -/
+/-!
+# Orthogonal coordinates for a spherical shell
+
+For a given center, choose a complex direction orthogonal to it. The whole boundary circle
+then lies on a single sphere about the origin, so an upper bound on a spherical shell
+controls the value at the center.
+-/
 
 public section
 noncomputable section

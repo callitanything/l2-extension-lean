@@ -25,6 +25,13 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E]
   {D : Set E} {φ : E → EReal} {C : ℝ≥0} {p : E}
 
+/-- Every holomorphic function of finite weighted square integral on `D`
+continues holomorphically to `G`. There is no bound on the continuation.
+This is useful on planar sections, where only these functions may extend. -/
+def ExtendsWeightedL2 (D G : Set E) (φ : E → EReal) : Prop :=
+  ∀ f : E → ℂ, DifferentiableOn ℂ f D → weightedIntegral (complexVolume E) D f φ < ∞ →
+    ∃ F : E → ℂ, DifferentiableOn ℂ F G ∧ EqOn F f D
+
 /-- The extension estimate for value one at a particular point. -/
 def PointEstimateAt (D : Set E) (φ : E → EReal) (p : E) (C : ℝ≥0) : Prop :=
   ∃ F : E → ℂ, DifferentiableOn ℂ F D ∧ F p = 1 ∧

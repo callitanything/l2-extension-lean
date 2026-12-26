@@ -4,7 +4,12 @@ public import OTConverse.Separation.OneScale.SmoothRamp
 public import KahlerExtension.Foundations.Levi.LeviChain
 public import KahlerExtension.Foundations.Plurisubharmonic.LeviPSH
 
-/-! # Smooth maximum of plurisubharmonic functions -/
+/-!
+# Smooth maximum of plurisubharmonic functions
+
+The regularized maximum agrees exactly with either input where its advantage is sufficiently
+large. This exact agreement is used to glue smooth functions across an open collar.
+-/
 
 @[expose] public section
 
@@ -46,10 +51,9 @@ theorem smoothMax_levi_nonneg {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   let u : E → ℝ := fun z => g z + (1 - smoothRamp 1) - f z
   have hu : ContDiff ℝ 2 u := (hg.add contDiff_const).sub hf
   have hsub : leviValue u x v = leviValue g x v - leviValue f x v := by
-    have h₁ := leviValue_add (p := x) (hg.add (contDiff_const : ContDiff ℝ 2 (fun _ : E => 1 - smoothRamp 1))).contDiffAt
-      (hf.neg.contDiffAt) v
-    have h₂ := leviValue_add (p := x) hg.contDiffAt
-      (contDiff_const : ContDiff ℝ 2 (fun _ : E => 1 - smoothRamp 1)).contDiffAt v
+    have hc : ContDiff ℝ 2 (fun _ : E => 1 - smoothRamp 1) := contDiff_const
+    have h₁ := leviValue_add (p := x) (hg.add hc).contDiffAt hf.neg.contDiffAt v
+    have h₂ := leviValue_add (p := x) hg.contDiffAt hc.contDiffAt v
     have h₃ := leviValue_const_mul (p := x) (-1) hf.contDiffAt v
     have hn : (fun z : E => - f z) = (fun z => (-1 : ℝ) * f z) := by ext; ring
     rw [hn, h₃] at h₁

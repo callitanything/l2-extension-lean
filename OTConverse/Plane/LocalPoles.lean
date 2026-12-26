@@ -34,10 +34,10 @@ theorem IsPolar.global_of_sdiff {B D : Set ℂ} (hp : IsPolar (B \ D))
   let P : Set ℂ := ball z (4 * r)
   let V : Set ℂ := ball z (2 * r)
   let K : Set ℂ := closedBall z r ∩ Dᶜ
-  have hPW : P ⊆ W := by
-    exact ((ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith))).trans hbig).trans inter_subset_left
-  have hPB : P ⊆ B := by
-    exact ((ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith))).trans hbig).trans inter_subset_right
+  have hP : P ⊆ W ∩ B :=
+    (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith))).trans hbig
+  have hPW := hP.trans inter_subset_left
+  have hPB := hP.trans inter_subset_right
   have hVP : V ⊆ P := ball_subset_ball (by linarith)
   have hKV : K ⊆ V := by
     intro x hx

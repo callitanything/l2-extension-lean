@@ -9,7 +9,9 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 The parametrizations in Definitions 1.1 and 1.2 cover exactly the nonempty
 complex affine subspaces of the specified dimension. The model space can
 be the direction subspace itself or any complex inner product space of the
-same finite dimension. The measure is complexVolume on that model space.
+same finite dimension. The measure is `KahlerExtension.complexVolume` on
+that model space. Use `range_sectionMap_direction` when the direction
+space itself is convenient and `exists_sectionMap` to change models.
 -/
 
 public section
@@ -20,6 +22,12 @@ open Set Metric Module KahlerExtension
 open scoped NNReal
 
 namespace OTConverse
+
+/-- The affine parametrization of a complex section is holomorphic. -/
+theorem differentiable_sectionMap {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {S : Type} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+    (a : E) (L : S →ₗᵢ[ℂ] E) : Differentiable ℂ (sectionMap a L) :=
+  L.toContinuousLinearMap.differentiable.const_add a
 
 variable {E S : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [NormedAddCommGroup S] [InnerProductSpace ℂ S]
@@ -36,6 +44,21 @@ theorem affine_range (a : E) (L : S →ₗᵢ[ℂ] E) :
   · rw [AffineSubspace.direction_mk']
     exact LinearMap.finrank_range_of_inj L.injective
 
+/-- Using the direction of `H` as the model gives a canonical parametrization
+once a base point is chosen. This works in arbitrary dimension. -/
+theorem range_sectionMap_direction {H : AffineSubspace ℂ E} {a : E} (ha : a ∈ H) :
+    range (sectionMap a H.direction.subtypeₗᵢ) = (H : Set E) := by
+  ext x
+  constructor
+  · rintro ⟨y, rfl⟩
+    change a + (y : E) ∈ H
+    rw [add_comm]
+    exact AffineSubspace.vadd_mem_of_mem_direction y.property ha
+  · intro hx
+    refine ⟨⟨x - a, AffineSubspace.vsub_mem_direction hx ha⟩, ?_⟩
+    change a + (x - a) = x
+    exact add_sub_cancel _ _
+
 /-- A nonempty affine subspace is the range of a section map based at any
 chosen point, with any model of the right dimension. -/
 theorem exists_sectionMap [FiniteDimensional ℂ E] [FiniteDimensional ℂ S]
@@ -47,19 +70,8 @@ theorem exists_sectionMap [FiniteDimensional ℂ E] [FiniteDimensional ℂ S]
     exact (stdOrthonormalBasis ℂ S).repr
   let q := e.trans (stdOrthonormalBasis ℂ H.direction).repr.symm
   refine ⟨H.direction.subtypeₗᵢ.comp q.toLinearIsometry, ?_⟩
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    change a + (q y : E) ∈ H
-    rw [add_comm]
-    exact AffineSubspace.vadd_mem_of_mem_direction (q y).property ha
-  · intro hx
-    let v : H.direction := ⟨x - a, AffineSubspace.vsub_mem_direction hx ha⟩
-    obtain ⟨y, hy⟩ := q.surjective v
-    refine ⟨y, ?_⟩
-    change a + (q y : E) = x
-    rw [hy]
-    exact add_sub_cancel _ _
+  change range (sectionMap a H.direction.subtypeₗᵢ ∘ q) = _
+  rw [Set.range_comp, q.surjective.range_eq, Set.image_univ, range_sectionMap_direction ha]
 
 /-- A complex line can always be parametrized by the complex numbers. -/
 theorem exists_line_sectionMap [FiniteDimensional ℂ E]
@@ -77,18 +89,7 @@ theorem HasOTAt.affine [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace
     range (sectionMap a H.direction.subtypeₗᵢ) = (H : Set E) ∧
       HasExtensionEstimate (complexVolume E) (complexVolume H.direction) D
         (sectionMap a H.direction.subtypeₗᵢ) φ (cost k (diam D)) := by
-  constructor
-  · ext x
-    constructor
-    · rintro ⟨y, rfl⟩
-      change a + (y : E) ∈ H
-      rw [add_comm]
-      exact AffineSubspace.vadd_mem_of_mem_direction y.property ha
-    · intro hx
-      refine ⟨⟨x - a, AffineSubspace.vsub_mem_direction hx ha⟩, ?_⟩
-      change a + (x - a) = x
-      abel
-  · apply h k hk hd
-    exact ⟨0, by simpa [sectionMap] using haD⟩
+  refine ⟨range_sectionMap_direction ha, h k hk hd a H.direction.subtypeₗᵢ ?_⟩
+  exact ⟨0, by simpa [sectionMap] using haD⟩
 
 end OTConverse

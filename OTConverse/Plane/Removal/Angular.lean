@@ -3,7 +3,12 @@ module
 public import OTConverse.Plane.Removal.Oscillation
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
 
-/-! # Derivatives along circles -/
+/-!
+# Derivatives along circles
+
+Parametrizing a circle transfers the interval oscillation estimate to a bound on the deficit
+and variation of the cutoff when the circle meets its zero set.
+-/
 
 public section
 noncomputable section
@@ -43,7 +48,6 @@ theorem circle_deriv_bound {f : ℂ → ℝ} (hf : ContDiff ℝ 1 f) (r t : ℝ)
   have h := real_functional_plane_bound (fderiv ℝ f (circleMap 0 r t)) (circleMap 0 r t * Complex.I)
   simpa [norm_mul] using h
 
-
 /-- A point on a positive-radius circle is reached at an angle between minus pi and pi. -/
 theorem sphere_has_angle {K : Set ℂ} {r : ℝ} (_hr : 0 < r)
     (h : ¬ Disjoint (sphere (0 : ℂ) r) K) :
@@ -55,7 +59,6 @@ theorem sphere_has_angle {K : Set ℂ} {r : ℝ} (_hr : 0 < r)
     rw [circleMap_zero, ← hzr]
     exact Complex.norm_mul_exp_arg_mul_I z
   simpa only [he] using hzK
-
 
 /-- If a smooth function vanishes at a point on a circle of radius at most R, then its angular
 average deficit plus a multiple of its coordinate variation has a uniform positive lower bound. -/

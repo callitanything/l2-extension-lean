@@ -3,7 +3,12 @@ module
 public import OTConverse.Separation.OneScale
 public import KahlerExtension.Foundations.Plane.Uniform
 
-/-! # Rescaling a one-scale bump -/
+/-!
+# Rescaling a one-scale bump
+
+The factor `r ^ 2` in `scaledBump` cancels the two inverse powers of the scale in the Levi
+form. Consequently the central lower bound is unchanged by translation and rescaling.
+-/
 
 @[expose] public section
 

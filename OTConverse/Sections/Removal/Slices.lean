@@ -6,7 +6,13 @@ public import KahlerExtension.Foundations.Weak.BarTransport
 public import KahlerExtension.Foundations.Weak.Test
 public import Mathlib.MeasureTheory.Integral.Prod
 
-/-! # Orthogonal coordinates on complex lines -/
+/-!
+# Orthogonal coordinates on complex lines
+
+A unit direction and its orthogonal complement split the volume into the product of line
+volume and transverse volume. Fubini gives the required square-integrability on almost every
+line.
+-/
 
 public section
 noncomputable section
@@ -82,7 +88,8 @@ theorem compact_inside_smaller_ball {x : E} {r : ℝ} (hr : 0 < r)
     {C : Set E} (hC : IsCompact C) (hCr : C ⊆ ball x r) :
     ∃ s : ℝ, 0 < s ∧ s < r ∧ C ⊆ ball x s := by
   by_cases hne : C.Nonempty
-  · obtain ⟨y, hyC, hymax⟩ := hC.exists_isMaxOn hne (continuous_id.dist (continuous_const : Continuous (fun _ : E => x))).continuousOn
+  · obtain ⟨y, hyC, hymax⟩ := hC.exists_isMaxOn hne
+      (continuous_id.dist (continuous_const : Continuous (fun _ : E => x))).continuousOn
     have hyr : dist y x < r := hCr hyC
     let s := (max (dist y x) 0 + r) / 2
     have hs0 : 0 < s := by dsimp [s]; linarith [le_max_right (dist y x) 0]

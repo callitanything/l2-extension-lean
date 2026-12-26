@@ -1,5 +1,6 @@
 module
 
+public import OTConverse.Basic.Plurisubharmonic
 public import OTConverse.Envelope.Existence
 public import OTConverse.Separation.Shell
 public import KahlerExtension.Foundations.Pseudoconvex.RegularBall
@@ -68,25 +69,15 @@ theorem no_extension_of_bump [Nontrivial E] (hs : A ⊆ ball 0 2) (h0 : (0 : E) 
   rintro ⟨ψ, hp, he⟩
   let : ProperSpace E := FiniteDimensional.proper ℂ E
   have ha : closedBall (0 : E) 2 ⊆ ball 0 3 := closedBall_subset_ball (by norm_num)
-  obtain ⟨M, _, hM⟩ := hp.compact_bound (isCompact_closedBall _ _) ha
-  obtain ⟨v, hv⟩ := exists_norm_eq E (c := 2) (by norm_num)
-  have hd (a : ℂ) (ha : ‖a‖ ≤ 1) : (0 : E) + a • v ∈ closedBall (0 : E) 2 := by
-    rw [mem_closedBall, dist_zero_right, zero_add, norm_smul, hv]
-    linarith
-  have hmean := hp.2.2 0 v (fun a h => ha (hd a h)) M (fun a h => hM _ (hd a h))
-  have hzero (a : Circle) : ψ ((0 : E) + (a : ℂ) • v) = 0 := by
-    have hn : ‖(0 : E) + (a : ℂ) • v‖ = 2 := by simp [norm_smul, hv]
-    have h' : (0 : E) + (a : ℂ) • v ∉ A := fun h => by
-      have hl := hs h
-      rw [mem_ball, dist_zero_right, hn] at hl
-      exact lt_irrefl _ hl
-    exact (he ⟨ha (hd a (Circle.norm_coe a).le), h'⟩).trans
-      ((congrArg (fun t : ℝ => (t : EReal)) (hz _ hn.ge)).trans EReal.coe_zero)
-  have hctr : (0 : E) ∈ closedBall (0 : E) 2 := mem_closedBall_self (by norm_num)
   have hpos : 0 < ψ 0 := by
-    rw [he ⟨ha hctr, h0⟩]
+    rw [he ⟨ha (mem_closedBall_self (by norm_num)), h0⟩]
     exact EReal.coe_pos.mpr (zero_lt_one.trans_le hu)
-  simp only [deficit, hzero, lintegral_const, measure_univ, mul_one] at hmean
-  exact (not_lt_of_ge hmean) (deficit_lt_deficit hpos (hM _ hctr))
+  apply hpos.not_ge
+  apply psh_le_of_le_on_sphere hp (by norm_num) ha
+  intro z hz'
+  have hn : ‖z‖ = 2 := by simpa using hz'
+  have hn' : z ∉ A := fun h => hn.not_lt (by simpa using hs h)
+  rw [he ⟨ha (sphere_subset_closedBall hz'), hn'⟩]
+  simp [hz z hn.ge]
 
 end OTConverse

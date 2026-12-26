@@ -2,7 +2,13 @@ module
 
 public import KahlerExtension.Foundations.Plurisubharmonic.Local
 
-/-! # Passing circular inequalities to limiting centers -/
+/-!
+# Passing circular inequalities to limiting centers
+
+Lower semicontinuity of the circular mean of the deficit lets the centers vary. The values
+on the right may be those of the weight itself or those of an approximating sequence of
+minorants.
+-/
 
 public section
 noncomputable section
@@ -31,15 +37,16 @@ theorem lowerSemicontinuous_centerMean {w : E → ℝ≥0∞} (hw : LowerSemicon
     _ ≤ _ := lintegral_liminf_le' (fun y =>
       (hw.measurable.comp (by fun_prop : Measurable (fun a : Circle => y + (a : ℂ) • v))).aemeasurable)
 
-/-- A submean inequality passes to a limit of centers when the upper semicontinuous weight values
-also converge at those centers. -/
-theorem deficit_mean_of_center_limit (hU : IsOpen U) (husc : UpperSemicontinuousOn ψ U)
+/-- Pass circular bounds to a limit of centers. The value used on the right
+may come from the function itself or from an approximating minorant. Only
+convergence to the value at the limiting center is needed. -/
+theorem deficit_mean_of_convergent_bounds (hU : IsOpen U) (husc : UpperSemicontinuousOn ψ U)
     {M : ℝ} {x v : E} (hd : ∀ a : ℂ, ‖a‖ ≤ 1 → x + a • v ∈ U)
     {xs : ℕ → E} (hxs : Tendsto xs atTop (𝓝 x))
     (hdisc : ∀ᶠ n in atTop, ∀ a : ℂ, ‖a‖ ≤ 1 → xs n + a • v ∈ U)
-    (hval : Tendsto (fun n => ψ (xs n)) atTop (𝓝 (ψ x)))
+    {c : ℕ → EReal} (hval : Tendsto c atTop (𝓝 (ψ x)))
     (hmean : ∀ᶠ n in atTop, (∫⁻ a : Circle, deficit M ψ (xs n + (a : ℂ) • v) ∂circleLaw) ≤
-      deficit M ψ (xs n)) :
+      ((M : EReal) - c n).toENNReal) :
     (∫⁻ a : Circle, deficit M ψ (x + (a : ℂ) • v) ∂circleLaw) ≤ deficit M ψ x := by
   let w := localDeficit U M ψ
   have hw : LowerSemicontinuous w := lowerSemicontinuous_localDeficit hU husc M
@@ -58,10 +65,10 @@ theorem deficit_mean_of_center_limit (hU : IsOpen U) (husc : UpperSemicontinuous
       continuousAt_const.prodMk continuous_neg.continuousAt
     change ContinuousAt (fun s : EReal => (M : EReal) + -s) t
     exact ContinuousAt.comp (f := fun s : EReal => ((M : EReal), -s)) (x := t) ha hp
-  have hcent : Tendsto (fun n => deficit M ψ (xs n)) atTop (𝓝 (deficit M ψ x)) :=
+  have hcent : Tendsto (fun n => ((M : EReal) - c n).toENNReal) atTop (𝓝 (deficit M ψ x)) :=
     hcont.continuousAt.tendsto.comp hval
   have hevent : ∀ᶠ n in atTop, (∫⁻ a : Circle, w (xs n + (a : ℂ) • v) ∂circleLaw) ≤
-      deficit M ψ (xs n) := by
+      ((M : EReal) - c n).toENNReal := by
     filter_upwards [hdisc, hmean] with n hn hm'
     have heq : (fun a : Circle => w (xs n + (a : ℂ) • v)) =
         (fun a : Circle => deficit M ψ (xs n + (a : ℂ) • v)) := by
@@ -75,5 +82,17 @@ theorem deficit_mean_of_center_limit (hU : IsOpen U) (husc : UpperSemicontinuous
     simp [w, localDeficit, hd a (by simp)]
   rw [← heq]
   exact hl.trans (hmap.trans (hcompare.trans_eq hcent.liminf_eq))
+
+/-- A submean inequality passes to a limit of centers when the upper semicontinuous weight values
+also converge at those centers. -/
+theorem deficit_mean_of_center_limit (hU : IsOpen U) (husc : UpperSemicontinuousOn ψ U)
+    {M : ℝ} {x v : E} (hd : ∀ a : ℂ, ‖a‖ ≤ 1 → x + a • v ∈ U)
+    {xs : ℕ → E} (hxs : Tendsto xs atTop (𝓝 x))
+    (hdisc : ∀ᶠ n in atTop, ∀ a : ℂ, ‖a‖ ≤ 1 → xs n + a • v ∈ U)
+    (hval : Tendsto (fun n => ψ (xs n)) atTop (𝓝 (ψ x)))
+    (hmean : ∀ᶠ n in atTop, (∫⁻ a : Circle, deficit M ψ (xs n + (a : ℂ) • v) ∂circleLaw) ≤
+      deficit M ψ (xs n)) :
+    (∫⁻ a : Circle, deficit M ψ (x + (a : ℂ) • v) ∂circleLaw) ≤ deficit M ψ x := by
+  exact deficit_mean_of_convergent_bounds hU husc hd hxs hdisc hval hmean
 
 end OTConverse

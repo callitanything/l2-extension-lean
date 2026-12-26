@@ -1,8 +1,8 @@
 module
 
+public import OTConverse.Separation.Bump
 public import OTConverse.Separation.Iteration
 public import OTConverse.Separation.PolarCovers
-public import OTConverse.Separation.Punctured
 public import OTConverse.Separation.UniformCover
 
 /-!
@@ -22,6 +22,16 @@ open scoped ContDiff
 
 namespace OTConverse
 
+/-- The normalized data for Theorem 1.5, including the values of the
+function at the center and outside the ball of radius two. -/
+theorem exists_normalized_polar_bump (n : ℕ) (hn : 2 ≤ n) :
+    let E := EuclideanSpace ℂ (Fin n)
+    ∃ (A : Set E) (u : E → ℝ), PolarBump A u := by
+  obtain ⟨A, u, hc, hs, h0, hcov, hsm, hp, hu, hz⟩ :=
+    exists_singular_bump_of_covers hn coverRadius coverRadius_pos
+      (fun hX hfin r hr => uniform_line_cover hX hfin r hr)
+  exact ⟨A, u, hc, hs, h0, polar_sections_of_covers hc.isBounded hcov, hsm, hp, hu, hz⟩
+
 /-- The geometric and analytic parts of Theorem 1.5. The function is smooth
 and plurisubharmonic even on the full complement of the compact set. -/
 theorem exists_polar_bump (n : ℕ) (hn : 2 ≤ n) :
@@ -35,13 +45,8 @@ theorem exists_polar_bump (n : ℕ) (hn : 2 ≤ n) :
   let E := EuclideanSpace ℂ (Fin n)
   have hdim : 2 ≤ finrank ℂ E := by simpa [E] using hn
   let : Nontrivial E := Module.finrank_pos_iff.mp (by omega : 0 < finrank ℂ E)
-  obtain ⟨A, u, hc, hs, h0, hcov, hsm, hp, hu, hz⟩ :=
-    exists_singular_bump_of_covers hn coverRadius coverRadius_pos
-      (fun hX hfin r hr => uniform_line_cover hX hfin r hr)
-  have hpol := polar_sections_of_covers hc.isBounded hcov
-  have hno := no_extension_of_bump hs h0 hu hz
-  refine ⟨A, u, hc, ?_, hs, hpol, hsm, hp, hno, presentation_ball_sdiff hc hs h0 hpol⟩
-  by_contra h
-  exact hno ⟨_, hp.mono (fun x _ hx => h ⟨x, hx⟩), fun _ _ => rfl⟩
+  obtain ⟨A, u, h⟩ := exists_normalized_polar_bump n hn
+  exact ⟨A, u, h.compact, h.nonempty, h.subset, h.polar, h.smooth, h.psh, h.no_extension,
+    h.presentation⟩
 
 end OTConverse

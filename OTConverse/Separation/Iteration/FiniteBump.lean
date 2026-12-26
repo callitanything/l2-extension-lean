@@ -2,7 +2,12 @@ module
 
 public import OTConverse.Separation.Iteration.Cluster
 
-/-! # Finite sums of scaled bumps -/
+/-!
+# Finite sums of scaled bumps
+
+At a point outside the new exceptional neighborhood, each summand has nonnegative Levi form.
+If the point also lies in a central ball, one summand supplies the positive lower bound.
+-/
 
 @[expose] public section
 

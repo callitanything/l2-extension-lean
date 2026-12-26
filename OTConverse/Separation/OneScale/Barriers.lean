@@ -4,7 +4,13 @@ public import OTConverse.Separation.OneScale.PolynomialLine
 public import OTConverse.Separation.OneScale.FiniteSections
 public import Mathlib.Data.Fin.VecNotation
 
-/-! # Polynomial barriers with finite line sections -/
+/-!
+# Polynomial barriers with finite line sections
+
+The exceptional set is a finite union of real-part zero sets on the unit sphere. The
+perturbation forces each restriction to a complex line to be a nonconstant polynomial of
+uniformly bounded degree.
+-/
 
 @[expose] public section
 
@@ -57,7 +63,8 @@ theorem barrierSigma_smooth {n : ℕ} (a : ℂ) (b : ℝ) (i : Fin n × Fin 4) :
     intro j _
     exact ((EuclideanSpace.proj (𝕜 := ℂ) j).restrictScalars ℝ).contDiff.pow _
   unfold barrierSigma barrierCoordinate
-  exact (contDiff_const.mul (((EuclideanSpace.proj (𝕜 := ℂ) i.1).restrictScalars ℝ).contDiff.add hp)).sub contDiff_const
+  have hproj := ((EuclideanSpace.proj (𝕜 := ℂ) i.1).restrictScalars ℝ).contDiff (n := ∞)
+  exact (contDiff_const.mul (hproj.add hp)).sub contDiff_const
 
 /-- On every complex line each barrier is a nonconstant polynomial of degree at most `n + 1`. -/
 theorem barrierSigma_line {n : ℕ} (a : ℂ) (ha : a ≠ 0) (b : ℝ)

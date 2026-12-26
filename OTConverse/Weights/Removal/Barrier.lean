@@ -45,7 +45,7 @@ theorem isPSHOn_polarBarrier (hU : IsOpen U) (hW : IsOpen W) (hWU : W ⊆ U)
       let T : ℝ := -(j : ℝ) - M - 1
       have hux : u x = ⊥ := hpole x ⟨hx, hxW⟩
       have huN : {z | u z < (T : EReal)} ∈ 𝓝 x := by
-        have hh := hu.1 x hx (T : EReal) (by change u x < (T : EReal); rw [hux]; exact EReal.bot_lt_coe T)
+        have hh := hu.1 x hx (T : EReal) (by simp [hux])
         rwa [nhdsWithin_eq_nhds.mpr (hU.mem_nhds hx)] at hh
       obtain ⟨V, hVN, hVo, hxV⟩ := _root_.mem_nhds_iff.mp huN
       refine ⟨V, hVo, hxV, (isPSHOn_const ((-(j : ℝ) : ℝ) : EReal) (EReal.coe_lt_top _) V).congr ?_⟩

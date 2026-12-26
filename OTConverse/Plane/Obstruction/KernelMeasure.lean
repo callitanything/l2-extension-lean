@@ -4,7 +4,13 @@ public import OTConverse.Plane.Obstruction.LogKernel
 public import OTConverse.Plane.Obstruction.ConvexPSH
 public import OTConverse.Plane.Obstruction.Separation
 
-/-! # A measure of bounded logarithmic potential -/
+/-!
+# A measure of bounded logarithmic potential
+
+The separating measure is chosen once for a convex family of truncated logarithms. The same
+measure must work across truncation radii in the square-integrability argument for the
+Cauchy transform.
+-/
 
 public section
 noncomputable section
@@ -138,7 +144,9 @@ theorem exists_bounded_log_potential {K : Set ℂ} (hK : IsCompact K)
     apply (continuous_const.max (continuous_const.dist continuous_subtypeVal)).log
     intro b
     exact ne_of_gt (lt_of_lt_of_le hη (le_max_left _ _))
-  have hint := integral_mono (μ := μ) ((hcont _ hδ').integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) ((hcont _ hδ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) hle
+  have hint := integral_mono (μ := μ)
+    ((hcont _ hδ').integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    ((hcont _ hδ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) hle
   apply le_trans _ hint
   simpa [T, k, truncatedKernel, dist_comm] using hi
 

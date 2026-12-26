@@ -3,17 +3,22 @@ module
 public import OTConverse.Basic.Conventions
 public import OTConverse.Basic.Coordinates
 public import OTConverse.Separation.Construction
-public import OTConverse.Weights.Equivalence
+public import OTConverse.Separation.Criterion
 import Mathlib.Tactic.TFAE
 
 /-!
 # A Converse to the Ohsawa–Takegoshi Extension Theorem for Bounded Domains
 
-Theorems 1.3, 1.4 and 1.5. The constants may be chosen arbitrarily subject
-to Lemma 2.1. The theorem isOTConstant_otConstant supplies an explicit
-choice in all dimensions. The universal property of the envelope, including
-comparison with extensions having more than one sheet, is proved in
-IsEnvelope.isExtension and IsEnvelope.existsUnique_map.
+Theorems 1.3, 1.4 and 1.5. The first two theorems return a `List.TFAE`
+together with the assertions about the envelope. For a single direction
+of either equivalence see `OTConverse.Weights.Equivalence`. The constants
+may be chosen arbitrarily subject to Lemma 2.1. The theorem
+`isOTConstant_otConstant` supplies an explicit choice in all dimensions.
+
+The universal property of the envelope, including comparison with extensions
+having more than one sheet, is proved in `IsEnvelope.isExtension` and
+`IsEnvelope.existsUnique_map`. For the normalized data behind `separation`
+see `exists_normalized_polar_bump`.
 -/
 
 public section
@@ -32,7 +37,8 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 /-- Theorem 1.3. Quantitative extension in every codimension is equivalent
 to qualitative line extension for all weights and to a presentation across
 which all plurisubharmonic functions extend. In such a presentation the
-ambient domain is the envelope, and the pair is unique. -/
+ambient domain is the envelope, and the pair is unique. The implication
+from the line test to the estimates is `ExtendsWeightedLines.hasOT`. -/
 theorem converse (hD : IsBoundedDomain D) (hd : 2 ≤ finrank ℂ E) (hc : IsOTConstant cost) :
     List.TFAE [HasOT cost D, ExtendsWeightedLines D,
       ∃ G A : Set E, Presentation D G A ∧ ExtendsPSH D G] ∧
@@ -56,7 +62,8 @@ theorem converse (hD : IsBoundedDomain D) (hd : 2 ≤ finrank ℂ E) (hc : IsOTC
 
 /-- Theorem 1.4. For bounded-above weights, the unweighted line test and
 the geometric presentation suffice. Every such presentation has a null
-omitted set and contains the same schlicht envelope. -/
+omitted set and contains the same schlicht envelope. Use `ExtendsLines.hasBoundedOT`
+to obtain the estimates directly from the line test. -/
 theorem boundedWeights (hD : IsBoundedDomain D) (hd : 2 ≤ finrank ℂ E) (hc : IsOTConstant cost) :
     List.TFAE [HasBoundedOT cost D, ExtendsLines D (fun _ => 0),
       ∃ G A : Set E, Presentation D G A] ∧
@@ -79,7 +86,8 @@ theorem boundedWeights (hD : IsBoundedDomain D) (hd : 2 ≤ finrank ℂ E) (hc :
 
 /-- Theorem 1.5. The ball of radius three contains a nonempty compact set
 polar on every complex line. Its complement in the ball separates the two
-extension properties for every choice of the constants in Lemma 2.1. -/
+extension properties for every choice of the constants in Lemma 2.1.
+The same smooth weight fails to extend for all these choices. -/
 theorem separation (n : ℕ) (hn : 2 ≤ n) :
     let E := EuclideanSpace ℂ (Fin n)
     let B := ball (0 : E) 3
@@ -92,18 +100,11 @@ theorem separation (n : ℕ) (hn : 2 ≤ n) :
       ∀ C : ℕ → ℝ → ℝ≥0, IsOTConstant C → HasBoundedOT C D ∧ ¬ HasOT C D := by
   let E := EuclideanSpace ℂ (Fin n)
   have hd : 2 ≤ finrank ℂ E := by simpa [E] using hn
-  obtain ⟨A, u, hc, hne, hs, hpol, hsm, hp, hno, hD, h⟩ := exists_polar_bump n hn
+  let : Nontrivial E := Module.finrank_pos_iff.mp (by omega : 0 < finrank ℂ E)
+  obtain ⟨A, u, h⟩ := exists_normalized_polar_bump n hn
   have hsub : ball (0 : E) 3 \ A ⊆ Aᶜ := fun _ hx => hx.2
-  have hl := (h.hasBoundedOT hD isOTConstant_otConstant).lines hd
-  have hG := (envelope_of_lines hD hl).1
-  have heq := envelope_eq_ball hd hs hD hG
-  refine ⟨A, u, hc, hne, h.subset, hpol, hD, hsm.mono hsub, hp.mono hsub, hno,
-    by simpa only [heq] using hG, ?_⟩
-  intro C hC
-  refine ⟨h.hasBoundedOT hD hC, ?_⟩
-  intro ho
-  have he := (HasOT.lines (cost := C) ho hd).extendsPSH hD
-  rw [heq] at he
-  exact hno (he _ (hp.mono hsub))
+  obtain ⟨hD, p⟩ := h.presentation
+  exact ⟨A, u, h.compact, h.nonempty, p.subset, h.polar, hD, h.smooth.mono hsub, h.psh.mono hsub,
+    h.no_extension, h.separates hd⟩
 
 end OTConverse

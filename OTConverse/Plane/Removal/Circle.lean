@@ -6,7 +6,13 @@ public import OTConverse.Plane.Removal.CutoffLimit
 public import KahlerExtension.Foundations.MongeAmpere.RadialCut
 public import KahlerExtension.Foundations.Pluripolar.PolarCover
 
-/-! # Circles avoiding compact polar sets -/
+/-!
+# Circles avoiding compact polar sets
+
+If every small circle met the polar set, integration over an annulus would give a positive
+lower bound independent of the cutoff. The cutoffs have vanishing deficit and variation,
+ruling out this possibility.
+-/
 
 public section
 noncomputable section

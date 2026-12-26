@@ -3,7 +3,13 @@ module
 public import OTConverse.Separation.Iteration.ScaledBump
 public import OTConverse.Separation.LineCover
 
-/-! # Finite clusters of scaled compact sets -/
+/-!
+# Finite clusters of scaled compact sets
+
+A finite net gives the centers of the next generation of scaled copies. The product of the
+number of centers and the old line-section bound controls the number of intersection points
+for the new cluster.
+-/
 
 @[expose] public section
 
