@@ -136,6 +136,18 @@ Entry numbers are one-based, as in `List.TFAE.out`. In the table, `A` is the rem
 | Theorem 4.1(c) | `oneWeight`, entry 3 | Plurisubharmonic extension to the envelope. |
 | Theorem 4.1(d) | `oneWeight`, entry 4 | All codimensions with the constants fixed in Lemma 2.1. |
 
+### Bergman kernels of sections
+
+Let $D\subset\mathbb C^m\times\mathbb C^k$ be a bounded domain with $m,k\ge 1$. Write $D_t=\lbrace z:(t,z)\in D\rbrace$ and $\varphi_t(z)=\varphi(t,z)$. Corollary 4.3 asserts that the logarithm of the diagonal Bergman kernel $\log K_{D_t,\varphi_t}(z)$ is plurisubharmonic in $(t,z)$, with $\log 0=-\infty$. It covers every plurisubharmonic weight under (OT) and plurisubharmonic weights bounded above under (OTb).
+
+To compare a section of $D$ with the corresponding section of its envelope $G$, the following steps are available in Lean.
+
+1. Under (OT), use `HasOT.lines` followed by `ExtendsWeightedLines.zero`. Under (OTb), use `HasBoundedOT.lines`. In either case [`envelope_of_lines`](OTConverse/Envelope/Existence.lean) turns the unweighted line test into a presentation of $D$ in $G$.
+2. Under (OT), [`ExtendsWeightedLines.extendsPSH`](OTConverse/Weights/Equivalence.lean) extends the weight to $G$. Under (OTb), apply `Presentation.lines` and [`LineDefects.extend_psh`](OTConverse/Weights/Removal.lean) with the given upper bound.
+3. [`Presentation.continuation`](OTConverse/Sections/Transfer.lean) extends holomorphic data of finite weighted norm from $D_t$ to $G_t$ with the [same weighted integral](KahlerExtension/Foundations/ExtensionEstimate.lean). For restriction use `KahlerExtension.weightedIntegral_congr_on` and [`KahlerExtension.weightedIntegral_mono_set`](KahlerExtension/Foundations/WeightedIntegral.lean).
+
+Taking suprema to identify the two kernels, applying the variation theorem on $G$ and proving the jump in the kernel for the straight slit in Remark 8.3 are outside the formalization.
+
 ## How the proofs fit together
 
 1. [Plane](OTConverse/Plane/) obtains a measure with a lower bound on truncated logarithmic potentials by separation and representation of a positive functional. The [Cauchy transform](OTConverse/Plane/Cauchy.lean) gives a locally square-integrable obstruction. Continuing its divided differences forces the continued transform to agree at every point off the compact set. This argument avoids selecting a nonseparating subset.

@@ -29,6 +29,8 @@ This downloads the relevant Mathlib cache, builds the libraries and runs the che
 
 [The correspondence table](OT_CONVERSE.md#correspondence) also covers the uniform constants, the envelope under the unweighted line hypothesis and the four conditions for one fixed weight.
 
+The [guide to Bergman kernels of sections](OT_CONVERSE.md#bergman-kernels-of-sections) lists the Lean results available to extend weights and preserve weighted integrals on sections. The application in Corollary 4.3 and the straight slit in Remark 8.3 are outside the formalization.
+
 ### Bounded complete Kähler domains
 
 The results of [*The Ohsawa–Takegoshi extension theorem on bounded complete Kähler domains*](https://hexagonmath.org/2612.07121v2) use the same statement numbers as [version 1](https://hexagonmath.org/2612.07121v1). The Lean sources retain the original title. Theorem 1.1 in Lean also covers codimension zero. The Bergman kernel result added in version 2 (Corollary 7.3) is outside the scope of this formalization.
