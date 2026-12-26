@@ -2,6 +2,8 @@
 
 This note accompanies the manuscript *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*. Theorem 1.1, Theorem 1.2 and Corollary 1.3 have Lean proofs in this package under the hypotheses of the manuscript. The package builds from the pinned Mathlib alone. The proofs of the main theorems also use pruned copies of parts of PaperLib and TauCeti, kept as separate libraries in [vendor](vendor/README.md).
 
+For the separate library on the converse for bounded domains, see [OT_CONVERSE.md](OT_CONVERSE.md). The [checks below](#reproducibility) cover both libraries.
+
 ## Main theorems
 
 The hypotheses are collected in `IsBoundedCompleteKahlerDomain D A` in [KahlerDomain](KahlerExtension/Cutoffs/KahlerDomain.lean): the operator field $A$ represents a smooth, positive definite and closed form on $D$ (`IsKahlerForm D A`), $D$ is connected and bounded, and the path distance of the form is complete (`IsCompleteOnComponents D A`). The constructor `IsBoundedCompleteKahlerDomain.of_isFormDistance` takes a complete metric space $M$ in any universe, an open embedding $e:M\to E$ with $D=e(M)$, `IsFormDistance e A` and the other conditions on $e(M)$. Conversely, `IsBoundedCompleteKahlerDomain.exists_model` recovers such a model. The theorems hold for $E$ in every universe, with the parameter space of the section in the same universe.
@@ -331,30 +333,31 @@ The library supplies the hypothesis and the other inputs of Theorem 1.1 as follo
 
 ## Reproducibility
 
-Lean 4.37.0 and Mathlib `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` are pinned. The package has three libraries: `KahlerExtension` (project code, [root module](KahlerExtension.lean)) and the vendored `PaperLib` and `TauCeti`. `lake build` needs no other dependency. Run `python3 -I check.py --fetch` from the package root, then `python3 -I check.py` for later runs. The [script](check.py) does the following.
+Lean 4.37.0 and Mathlib `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` are pinned. The Lake package contains the [complete Kähler domain library](KahlerExtension.lean), the [converse library](OTConverse.lean) and the vendored `PaperLib` and `TauCeti`. Run `python3 -I check.py --fetch` from the package root, then `python3 -I check.py` for later runs. The [script](check.py) performs these checks.
 
-- Checks with [check_public.py](scripts/check_public.py) that no file contains absolute local paths, e-mail addresses or access tokens. Addresses in upstream license texts and copyright headers are allowed.
-- Checks that every module is reached from the root module.
-- Scans the sources of all three libraries for `sorry`, `admit`, `axiom` and `native_decide`, and for `skipKernelTC` and `addDeclWithoutChecking`, which bypass the kernel.
-- Checks the direct imports of the project modules against the layer table `LAYERS`, and that exactly the modules listed in `VENDORED_USE` import vendored code: `Envelope.CousinDivision`, `Foundations.Potentials.{BallPotential, Newton, Pluriharmonic, RadialKernel, SmoothPotential}`, `Foundations.Weak.BarTransport` and `OhsawaTakegoshi.NormalSolver`.
-- Requires declarations of `KahlerExtension` to be written with full names, without inner `namespace` blocks.
-- Builds the three libraries and runs `#print axioms` on the named declarations of `KahlerExtension`.
-- Calls `Lean.collectAxioms` on every declaration of the three libraries, including private helpers and generated declarations, and compares the imported module names with the source files.
+- [check_public.py](scripts/check_public.py) scans for absolute local paths, e-mail addresses and access tokens. Addresses in upstream license texts and copyright headers are allowed.
+- Each project's root imports all its modules transitively. Together the roots reach all the vendored modules.
+- The sources are scanned for `sorry`, `admit`, `axiom`, `native_decide`, `skipKernelTC` and `addDeclWithoutChecking`.
+- Direct imports respect the layer tables in `LAYERS`. Only [shared modules](CONTRIBUTING.md#sharing-results) may be imported from a different paper. Only modules listed in `VENDORED_USE` import the vendored libraries. In `KahlerExtension` these are `Envelope.CousinDivision`, `Foundations.Potentials.{BallPotential, Newton, Pluriharmonic, RadialKernel, SmoothPotential}`, `Foundations.Weak.BarTransport` and `OhsawaTakegoshi.NormalSolver`. In `OTConverse` the module is `Envelope.Holomorphy`.
+- Each project uses its library name as the namespace and writes declaration names in full.
+- The script builds all four libraries, runs `#print axioms` on named declarations in the two projects, and checks the reported dependencies.
+- It calls `Lean.collectAxioms` on every compiled declaration of all four libraries, including private helpers and generated declarations, and compares the audited module names with the source files.
 
-Allowed dependencies are `propext`, `Classical.choice` and `Quot.sound`. The last two steps report the axioms that Lean records for the compiled declarations. They do not check the proofs again.
+The permitted dependencies are `propext`, `Classical.choice` and `Quot.sound`. The audit reads Lean's record of dependencies.
 
-[check_kernels.py](scripts/check_kernels.py) checks the proofs again with two kernels. It replays every module of the three libraries in the Lean kernel with `leanchecker`. It then exports every declaration of the environment of `KahlerExtension`, including the imported part of Mathlib, with `leanexport`, and checks them with `nanoda_bin`, a kernel implemented independently in Rust, permitting only the three axioms above. The three programs come with the Lean toolchain. The replay needs up to 2 GB of memory for each module of a batch and about 70 minutes with the default batch size on a 16-core machine; the export and the second kernel need about five minutes.
+[check_kernels.py](scripts/check_kernels.py) checks the proof terms again. It calls `leanchecker` on the non-root modules of the four libraries. It exports the combined environment of `KahlerExtension` and `OTConverse` with `leanexport`, including the imported part of Mathlib. The independent Rust kernel `nanoda_bin` checks the export, permitting only the three axioms above. The Lean toolchain supplies all three programs. Reduce `--batch` if simultaneous module replay takes too much memory.
 
-Neither script can establish that the mathematical hypotheses match the paper.
+Neither script can establish that the mathematical hypotheses match the manuscripts.
 
-The check reports the following numbers. The 546 modules of `KahlerExtension` are the root and 545 modules in 10 layers.
+The following counts are from `python3 -I check.py` on 2026-12-26. The two project libraries have 10 and 8 layers respectively.
 
 | Library | Modules | Declarations |
 |---|---|---|
 | `KahlerExtension`, including the root | 546 | 2007, of which 1275 are named |
+| `OTConverse`, including the root | 101 | 546, of which 320 are named |
 | `PaperLib` | 25 | 730 |
 | `TauCeti` | 142 | 905 |
-| Total | 713 | 3642 |
+| Total | 814 | 4188 |
 
 Every public declaration of `KahlerExtension` has a docstring. The linter `docBlame` of Batteries reports none without one, and `unusedArguments` reports one declaration, `HasCutoffLocalization`. The script does not run these linters. To run them, save the following as `Lint.lean` outside the source directories and run `lake build Batteries.Linter` and `lake env lean Lint.lean` from the package root. The second command exits with an error because of the one report.
 
@@ -365,5 +368,7 @@ import Batteries.Linter
 #lint only docBlame in KahlerExtension
 #lint only unusedArguments in KahlerExtension
 ```
+
+To lint only the converse library replace both occurrences of `in KahlerExtension` and the import above with their `OTConverse` counterparts. Both linters report zero errors for `OTConverse`.
 
 `python3 -I scripts/vendor/shake.py --check` compares the vendored files with the result of cutting them again from the pinned upstream sources. [vendor/README.md](vendor/README.md) describes the steps that it needs before the first run.

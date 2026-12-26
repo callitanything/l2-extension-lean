@@ -3,9 +3,9 @@
 check.py reads the axioms that Lean recorded when it compiled each module. This script does
 not rely on that record. It checks the proof terms again:
 
-1. `leanchecker` replays every module of KahlerExtension, PaperLib and TauCeti in the Lean
-   kernel.
-2. `leanexport` writes out every declaration of the environment of KahlerExtension, which
+1. `leanchecker` replays the modules of both papers and their vendored dependencies in the
+   Lean kernel.
+2. `leanexport` writes out every declaration of the combined environment, which
    includes the part of Mathlib that it imports, and `nanoda_bin`, a kernel implemented
    independently in Rust, checks all of them. Only the axioms propext, Classical.choice and
    Quot.sound are permitted; a declaration that uses another one is an error.
@@ -21,18 +21,21 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARIES = ["KahlerExtension", "PaperLib", "TauCeti"]
+sys.path.insert(0, str(ROOT / "scripts"))
+from libraries import LIBRARIES, PROJECTS  # noqa: E402
+
 AXIOMS = ["propext", "Classical.choice", "Quot.sound"]
 
 
 def modules(libraries):
-    """The modules of the three libraries except their roots, from the source files."""
+    """The modules of the selected libraries except their roots, from the source files."""
     found = []
     for library in libraries:
-        base = ROOT if library == "KahlerExtension" else ROOT / "vendor"
+        base = ROOT if library in PROJECTS else ROOT / "vendor"
         # leanchecker reads a name as a prefix, so the root module would select every module.
         found += [".".join(path.relative_to(base).with_suffix("").parts)
                   for path in sorted((base / library).rglob("*.lean"))]
@@ -43,7 +46,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--threads", type=int, default=os.cpu_count() or 1, help="workers of nanoda_bin")
     parser.add_argument("--libraries", nargs="+", default=LIBRARIES, choices=LIBRARIES,
-                        help="libraries whose modules leanchecker replays (default: all three)")
+                        help="libraries whose modules leanchecker replays (default: all)")
     parser.add_argument("--batch", type=int, default=6,
                         help="modules per run of leanchecker; each module needs up to 2 GB of memory")
     args = parser.parse_args()
@@ -65,7 +68,7 @@ def main():
             # Other axioms of the environment are left out, so that using one is an error.
             "unpermitted_axiom_hard_error": False, "nat_extension": True, "string_extension": True,
             "print_success_message": True}), encoding="utf-8")
-        export = subprocess.Popen(["lake", "env", "leanexport", "KahlerExtension"], cwd=ROOT, stdout=subprocess.PIPE)
+        export = subprocess.Popen(["lake", "env", "leanexport", *PROJECTS], cwd=ROOT, stdout=subprocess.PIPE)
         check = subprocess.run(["lake", "env", "nanoda_bin", str(config)], cwd=ROOT, stdin=export.stdout,
                                capture_output=True, text=True)
         export.stdout.close()

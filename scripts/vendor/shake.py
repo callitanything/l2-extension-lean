@@ -1,6 +1,6 @@
 """Vendor the declarations of PaperLib and TauCeti that the main theorems use.
 
-The roots are the modules of KahlerExtension that import PaperLib or TauCeti, directly or
+The roots are the modules of the two papers that import PaperLib or TauCeti, directly or
 through other modules. The tool starts from every command of the roots, follows the constants
 they use, and copies the needed library modules to the output directory with the unused
 declarations deleted. Text that is kept is copied byte for byte. Only the import lines are
@@ -28,14 +28,13 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from libraries import PROJECTS, VENDORED as LIBS  # noqa: E402
 from upstream import OPTIONS, PINS, Upstream  # noqa: E402
 
 LEAN = HERE.parents[1]
 CHECK = LEAN / ".lake/paperlib-check"
 SOURCES = CHECK / "sources"
 MATHLIB = LEAN / ".lake/packages/mathlib"
-PROJECT = "KahlerExtension"
-LIBS = ["PaperLib", "TauCeti"]
 # SHA-256 of the pinned sources that the roots reach, see Upstream.closure. It changes when a
 # root imports a library module that no root reached before.
 DIGEST = "2e7b401db3e7e3641ed10e7fa2ca2435378a1123c6a4675564a3958ab9909a62"
@@ -51,7 +50,7 @@ def is_lib(module):
 
 
 def source(module):
-    root = SOURCES if is_lib(module) else LEAN if module.split(".")[0] == PROJECT else MATHLIB
+    root = SOURCES if is_lib(module) else LEAN if module.split(".")[0] in PROJECTS else MATHLIB
     return root / (module.replace(".", "/") + ".lean")
 
 
@@ -66,8 +65,8 @@ def header(text):
 
 
 def project_modules():
-    """The modules of the project without the root module, each with its imports."""
-    paths = sorted((LEAN / PROJECT).rglob("*.lean"))
+    """The modules of the project without the root modules, each with its imports."""
+    paths = sorted(p for library in PROJECTS for p in (LEAN / library).rglob("*.lean"))
     return {".".join(p.relative_to(LEAN).with_suffix("").parts):
             [m[4] for m in IMPORT.finditer(header(p.read_text(encoding="utf-8")))] for p in paths}
 

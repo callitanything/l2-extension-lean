@@ -1,6 +1,6 @@
 # Vendored parts of PaperLib and TauCeti
 
-This directory contains the parts of two external Lean libraries that the proofs of the main theorems use. The files are pruned copies. They build with the Mathlib version pinned in this project and have no other dependency. The code written for this project is in `KahlerExtension/`, not here.
+This directory contains the parts of two external Lean libraries that the proofs of the main theorems use. The files are pruned copies. They build with the Mathlib version pinned in this project and have no other dependency. The code written for this project is in `KahlerExtension/` and `OTConverse/`.
 
 | Library | Upstream repository | Commit | License |
 |---|---|---|---|
@@ -43,7 +43,7 @@ lake build PaperLib TauCeti
 
 ## Regenerating the files
 
-Do not edit the files by hand. [`scripts/vendor/shake.py`](../scripts/vendor/shake.py) writes them. The roots are the modules of `KahlerExtension` that import `PaperLib` or `TauCeti`, directly or through other modules. The script finds them from the imports. Run from the root of this repository:
+Do not edit the files by hand. [`scripts/vendor/shake.py`](../scripts/vendor/shake.py) writes them. The roots are the modules of `KahlerExtension` or `OTConverse` that import `PaperLib` or `TauCeti`, directly or through other modules. The script finds them from the imports. Run from the root of this repository:
 
 ```sh
 python3 -I scripts/vendor/shake.py --fetch --build --write   # writes vendor/{PaperLib,TauCeti}
@@ -52,7 +52,7 @@ python3 -I scripts/vendor/shake.py --check                   # compares vendor/ 
 
 - `--fetch` downloads the pinned upstream sources that the roots reach (1322 modules) to `.lake/paperlib-check/sources`, and the compiled Mathlib modules that they import.
 - `--build` compiles these sources to `.lake/paperlib-check/replay`. It is needed only once and stops if that directory exists. It needs Linux with bubblewrap and unprivileged user namespaces.
-- Every run compiles the roots against the complete libraries to `.lake/paperlib-check/local` if a file of `KahlerExtension` changed.
+- Every run compiles the roots against the complete libraries to `.lake/paperlib-check/local` if a source file of either project changed.
 
 The upstream commits are `PINS` in [`scripts/upstream.py`](../scripts/upstream.py). `DIGEST` in `shake.py` fixes the set and the content of the upstream files. If a root imports a further library module, the script stops and prints the new digest. Check that only the imports changed, then update `DIGEST`.
 

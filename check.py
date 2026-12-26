@@ -1,9 +1,9 @@
 """Build the library and audit its public names and all kernel declarations.
 
-The kernel audit and the source scan cover KahlerExtension and the vendored copies of
-PaperLib and TauCeti. The list of named declarations covers KahlerExtension only.
-The source scan also checks which directories of KahlerExtension import each other
-(LAYERS) and which modules import the vendored code (VENDORED_USE).
+The source and kernel scans cover both projects and the vendored libraries.
+Each project has its own import graph and namespace. The common mathematical
+modules keep their published paths. Only these modules and vendored libraries
+may be shared. The audit checks public names and every compiled declaration.
 scripts/check_public.py first checks that no file contains local paths, addresses or tokens.
 """
 
@@ -17,13 +17,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
+from libraries import LIBRARIES, PROJECTS, VENDORED  # noqa: E402
 from check_public import FORBIDDEN, check as check_public  # noqa: E402
 
 VENDOR = ROOT / "vendor"
-VENDORED = ["PaperLib", "TauCeti"]
-LIBRARIES = ["KahlerExtension", *VENDORED]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-# Public declarations in the flat KahlerExtension namespace. Names with a further
+# Public declarations in a flat project namespace. Names with a further
 # namespace are written in full (`theorem IsPSHOn.add`), not inside an inner `namespace`
 # block, because the pattern does not follow such blocks. Unnamed instances do not match;
 # the kernel audit covers them. A separate check below verifies the import graph, including
@@ -33,12 +32,12 @@ DECLARATION = re.compile(
     r"(?:theorem|lemma|def|abbrev|structure|class(?: +inductive)?|inductive"
     r"|instance(?: +\(priority[^)]*\))?) +([^\s:(\[{]+?)(?=\.\{|[\s:(\[{]|$)"
 )
-INNER_NAMESPACE = re.compile(r"^namespace +(?!KahlerExtension$)")
+NAMESPACE = re.compile(r"^namespace +(\S+)")
 
 # The directories of KahlerExtension from the general layer to the main theorems, each with
 # the other directories it may import. An entry may name only earlier entries, so the
 # directories cannot depend on each other in a cycle. MainTheorems is a single module.
-LAYERS = {
+KAHLER = {
     "Foundations": [],
     "OhsawaTakegoshi": ["Foundations"],
     "Cutoffs": ["Foundations"],
@@ -49,11 +48,46 @@ LAYERS = {
     "Envelope": ["Foundations", "Cutoffs", "Ambient", "Contact"],
     "Examples": ["Foundations", "Cutoffs"],
 }
-LAYERS["MainTheorems"] = list(LAYERS)
+CONVERSE = {
+    "Plane": [],
+    "Basic": ["Plane"],
+    "Lines": ["Plane", "Basic"],
+    "Envelope": ["Plane", "Basic", "Lines"],
+    "Sections": ["Plane", "Basic", "Lines", "Envelope"],
+    "Weights": ["Plane", "Basic", "Lines", "Envelope", "Sections"],
+    "Separation": ["Plane", "Basic", "Lines", "Envelope", "Sections", "Weights"],
+}
+LAYERS = {"KahlerExtension": KAHLER, "OTConverse": CONVERSE}
+for graph in LAYERS.values():
+    graph["MainTheorems"] = list(graph)
+
+# General results used by both papers. Keep the published module names and
+# enforce closure of this list under project imports, including private imports.
+SHARED_TREES = ("KahlerExtension.Foundations.", "KahlerExtension.OhsawaTakegoshi.")
+SHARED_MODULES = {
+    "KahlerExtension.Ambient.Division",
+    "KahlerExtension.Ambient.ExtendsPSH",
+    "KahlerExtension.Ambient.HolExtension",
+    "KahlerExtension.Cutoffs.LocalContinuation",
+    "KahlerExtension.Cutoffs.LocalExtension",
+    "KahlerExtension.Cutoffs.LocalRemoval",
+    "KahlerExtension.Envelope.CousinDivision",
+    "KahlerExtension.Envelope.Over",
+    "KahlerExtension.Envelope.OverAlgebra",
+    "KahlerExtension.Envelope.PSHComparison",
+    "KahlerExtension.Envelope.Riemann",
+    "KahlerExtension.Extension.WeightBot",
+}
+
+
+def shared(module):
+    return module.startswith(SHARED_TREES) or module in SHARED_MODULES
+
 
 # The only project modules that may import the vendored code. Any other use of an external
 # result goes through the theorems of these modules.
 VENDORED_USE = {
+    "OTConverse.Envelope.Holomorphy",
     "KahlerExtension.Envelope.CousinDivision",
     "KahlerExtension.Foundations.Potentials.BallPotential",
     "KahlerExtension.Foundations.Potentials.Newton",
@@ -67,8 +101,7 @@ VENDORED_USE = {
 
 # Check generated declarations and private helpers too. Include the root
 # even if the root does not introduce any constants.
-AUDIT = """import KahlerExtension
-import Lean.Util.CollectAxioms
+AUDIT = "".join(f"import {name}\n" for name in PROJECTS) + """import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 open Lean in
 run_cmd do
@@ -80,7 +113,7 @@ run_cmd do
         for dep in deps do
           unless __ALLOWED__.contains dep do
             throwError "Unexpected dependency {dep} in {m}, {n}"
-      IO.println s!"KahlerExtension-audit {m} {data.constNames.size}"
+      IO.println s!"library-audit {m} {data.constNames.size}"
 """
 for key, items in {"__ALLOWED__": sorted(ALLOWED), "__LIBRARIES__": LIBRARIES}.items():
     AUDIT = AUDIT.replace(key, "#[" + ", ".join("`" + n for n in items) + "]")
@@ -125,33 +158,43 @@ def check_layers(imports):
 
     The root module only collects the others, so no module may import it.
     """
-    layers = list(LAYERS)
-    for index, (layer, allowed) in enumerate(LAYERS.items()):
-        if later := set(allowed) - set(layers[:index]):
-            raise SystemExit(f"LAYERS: {layer} names {sorted(later)}, which are not earlier entries")
-    problems = []
+    if set(LAYERS) != set(PROJECTS):
+        raise SystemExit("Each project needs a layer table")
+    for project, graph in LAYERS.items():
+        for index, (layer, allowed) in enumerate(graph.items()):
+            if later := set(allowed) - set(list(graph)[:index]):
+                raise SystemExit(f"{project}.{layer} names {sorted(later)}, which are not earlier layers")
+    problems = [f"Unknown shared module {name}" for name in sorted(SHARED_MODULES - imports.keys())]
     vendored_use = set()
     for module, targets in sorted(imports.items()):
-        parts = module.split(".")
-        if parts[0] in VENDORED:
+        project, *parts = module.split(".")
+        if project in VENDORED:
             problems += [f"{module} imports {t}" for t in sorted(targets) if t.split(".")[0] not in VENDORED]
             continue
-        if len(parts) == 1:
+        if not parts:
+            problems += [f"{module} imports {t}" for t in sorted(targets) if not t.startswith(project + ".")]
             continue
-        if parts[1] not in LAYERS or (len(parts) == 2) != (parts[1] == "MainTheorems"):
+        graph = LAYERS[project]
+        layer = parts[0]
+        if layer not in graph or (len(parts) == 1) != (layer == "MainTheorems"):
             problems.append(f"{module} belongs to no directory of LAYERS")
             continue
         for target in sorted(targets):
             library, *path = target.split(".")
             if library in VENDORED:
                 vendored_use.add(module)
-            elif not path or path[0] not in [parts[1], *LAYERS[parts[1]]]:
+            elif shared(module) and not shared(target):
+                problems.append(f"Shared module {module} imports {target}")
+            elif library != project:
+                if not shared(target):
+                    problems.append(f"{module} imports {target} from another paper")
+            elif not path or path[0] not in [layer, *graph[layer]]:
                 problems.append(f"{module} imports {target}")
     problems += [f"{module} imports vendored code" for module in sorted(vendored_use - VENDORED_USE)]
     problems += [f"VENDORED_USE: {module} imports no vendored code" for module in sorted(VENDORED_USE - vendored_use)]
     if problems:
         raise SystemExit("Import rules violated:\n" + "\n".join(problems))
-    return sum(module.startswith("KahlerExtension.") for module in imports)
+    return sum(module.split(".")[0] in PROJECTS and "." in module for module in imports)
 
 
 def check_sources():
@@ -159,11 +202,14 @@ def check_sources():
     mathlib = set()
     names = []
     imports = {}
-    sources = [(ROOT, ROOT / "KahlerExtension.lean")]
-    sources += [(ROOT, path) for path in sorted((ROOT / "KahlerExtension").rglob("*.lean"))]
+    sources = []
+    for project in PROJECTS:
+        sources.append((ROOT, ROOT / (project + ".lean")))
+        sources += [(ROOT, path) for path in sorted((ROOT / project).rglob("*.lean"))]
     sources += [(VENDOR, path) for library in VENDORED for path in sorted((VENDOR / library).rglob("*.lean"))]
     for base, path in sources:
         module = ".".join(path.relative_to(base).with_suffix("").parts)
+        library = module.split(".")[0]
         imports[module] = set()
         source = path.read_text(encoding="utf-8")
         code = list(code_lines(source))
@@ -178,23 +224,28 @@ def check_sources():
                     mathlib.add(match[1])
                 elif match[1].split(".")[0] in LIBRARIES:
                     imports[module].add(match[1])
-            if base == ROOT and INNER_NAMESPACE.match(line):
+            if base == ROOT and (ns := NAMESPACE.match(line)) and ns[1] != library:
                 raise SystemExit(f"{path.relative_to(ROOT)}: write names in full instead of {line!r}")
             if base == ROOT and (match := DECLARATION.match(line)):
-                names.append("KahlerExtension." + match[1])
-    pending = ["KahlerExtension"]
+                names.append(library + "." + match[1])
     reached = set()
-    while pending:
-        module = pending.pop()
-        if module not in reached:
-            reached.add(module)
-            pending.extend(imports[module])
+    for project in PROJECTS:
+        pending = [project]
+        seen = set()
+        while pending:
+            module = pending.pop()
+            if module not in seen:
+                seen.add(module)
+                pending.extend(imports[module])
+        if missing := {m for m in imports.keys() - seen if m.startswith(project + ".")}:
+            raise SystemExit(f"Modules missing from the import graph of {project}: {sorted(missing)}")
+        reached.update(seen)
     if missing := imports.keys() - reached:
-        raise SystemExit(f"Modules missing from the import graph of KahlerExtension: {sorted(missing)}")
+        raise SystemExit(f"Unreached vendored modules: {sorted(missing)}")
     if not names or len(names) != len(set(names)):
         raise SystemExit("Empty or ambiguous list of declarations")
     layered = check_layers(imports)
-    print(f"Checked the import rules for {layered} modules in {len(LAYERS)} layers; "
+    print(f"Checked the import rules for {layered} modules in {sum(map(len, LAYERS.values()))} layers; "
           f"{len(VENDORED_USE)} modules import vendored code.")
     return sorted(mathlib), names, set(imports)
 
@@ -213,7 +264,7 @@ def check_axioms(names, modules):
         query = Path(directory) / "Check.lean"
         query.write_text(AUDIT + "".join(f"#print axioms {name}\n" for name in names), encoding="utf-8")
         output = run("lake", "env", "lean", str(query))
-    counts = re.findall(r"^KahlerExtension-audit (\S+) (\d+)$", output, re.M)
+    counts = re.findall(r"^library-audit (\S+) (\d+)$", output, re.M)
     if sorted(mod for mod, _ in counts) != sorted(modules):
         raise SystemExit("Incomplete or unexpected project module audit")
     reports = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", output)
@@ -240,8 +291,10 @@ if __name__ == "__main__":
                        env={**os.environ, "MATHLIB_NO_CACHE_ON_UPDATE": "1"})
     run("lake", "build", *LIBRARIES)
     totals = check_axioms(names, audited_modules)
-    print(f"Audited {len(names)} named declarations of KahlerExtension.")
+    for project in PROJECTS:
+        named = sum(n.startswith(project + ".") for n in names)
+        print(f"Audited {named} named declarations of {project}.")
     for library, (modules_count, count) in totals.items():
         print(f"Audited {count} total declarations in {modules_count} modules of {library}.")
     print(f"Audited {sum(count for _, count in totals.values())} total declarations "
-          f"in {len(audited_modules)} modules including the root.")
+          f"in {len(audited_modules)} modules including the roots.")

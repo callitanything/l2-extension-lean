@@ -1,12 +1,25 @@
 # L² extension in Lean
 
-This repository contains Lean 4 formalizations of L² extension theorems for holomorphic functions. At present it covers one manuscript:
+This repository contains Lean 4 formalizations of L² extension theorems for holomorphic functions. The following manuscripts share the analytic foundations.
 
 - R. Adachi, *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*, 2026. [hexagon:2612.07121v1](https://hexagonmath.org/2612.07121v1).
+- *A Converse to the Ohsawa–Takegoshi Extension Theorem for Bounded Domains*. [Statements and proofs](OTConverse/MainTheorems.lean), [correspondence](OT_CONVERSE.md).
 
 The repository is at <https://github.com/callitanything/l2-extension-lean>.
 
 ## What is formalized
+
+### The converse for bounded domains
+
+For a bounded domain in dimension at least two, the following results are proved in [OTConverse](OTConverse.lean).
+
+- **Theorem 1.3.** Extension with the Ohsawa–Takegoshi estimates in every positive codimension is equivalent to qualitative extension of weighted square-integrable holomorphic data from lines for every plurisubharmonic weight. It is also equivalent to removing a relatively closed set polar on complex lines from a bounded pseudoconvex domain across which all such weights extend. This ambient domain is the unique envelope of holomorphy.
+- **Theorem 1.4.** For weights bounded above, the unweighted line test suffices. The equivalent geometric description omits the requirement on extension of weights. In every such description the removed set has measure zero and the ambient domain contains the envelope.
+- **Theorem 1.5.** In each of these dimensions a ball with a compact set removed has the bounded-weight property and fails the full one. Every line section of the compact set is polar. The envelope is the ball and a smooth plurisubharmonic function on the domain has no plurisubharmonic extension to the ball.
+
+[The correspondence table](OT_CONVERSE.md#correspondence) also covers the uniform constants, the envelope under the unweighted line hypothesis and the four conditions for one fixed weight.
+
+### Bounded complete Kähler domains
 
 Let $D$ be a bounded domain in a finite-dimensional complex inner product space that carries a complete Kähler form. $D$ need not be pseudoconvex. The following results of the manuscript are proved under its hypotheses.
 
@@ -28,7 +41,26 @@ The proofs depend only on the axioms `propext`, `Classical.choice` and `Quot.sou
 
 ## Public API
 
-`import KahlerExtension` loads the whole library. The final statements are in [KahlerExtension/MainTheorems.lean](KahlerExtension/MainTheorems.lean). The hypotheses are bundled in [`IsBoundedCompleteKahlerDomain D A`](KahlerExtension/Cutoffs/KahlerDomain.lean), where the operator field `A` represents the Kähler form on `D`. The same theorems for a metric model `e : M → E`, with the hypotheses written out, are in the namespace `IsFormDistance`. The constructor `IsBoundedCompleteKahlerDomain.of_isFormDistance` passes from a metric model to the bundled hypotheses.
+### Converse
+
+```lean
+import OTConverse
+
+open OTConverse
+
+#check converse
+#check boundedWeights
+#check separation
+#check oneWeight
+#check isOTConstant_otConstant
+#check IsEnvelope.existsUnique_map
+```
+
+The pair of equivalence theorems accepts any constants satisfying Lemma 2.1. [An example](OT_CONVERSE.md#statements) applies Theorem 1.3 with the explicit family proved in the library.
+
+### Complete Kähler domains
+
+`import KahlerExtension` loads the library for complete Kähler domains. The final statements are in [KahlerExtension/MainTheorems.lean](KahlerExtension/MainTheorems.lean). The hypotheses are bundled in [`IsBoundedCompleteKahlerDomain D A`](KahlerExtension/Cutoffs/KahlerDomain.lean), where the operator field `A` represents the Kähler form on `D`. The same theorems for a metric model `e : M → E`, with the hypotheses written out, are in the namespace `IsFormDistance`. The constructor `IsBoundedCompleteKahlerDomain.of_isFormDistance` passes from a metric model to the bundled hypotheses.
 
 ```lean
 import KahlerExtension
@@ -72,7 +104,7 @@ Three conditional forms of Theorem 1.1 take an estimate on pseudoconvex domains 
 
 ## Using the library
 
-The repository `l2-extension-lean` contains the Lake package `l2_extension`. The library to import is `KahlerExtension`. To use it in another Lake project, add the following to the `lakefile.toml` of that project.
+The repository `l2-extension-lean` contains the Lake package `l2_extension`. Import `KahlerExtension`, `OTConverse`, or both, from a revision that contains the relevant library. To use it in another Lake project, add the following to the `lakefile.toml` of that project.
 
 ```toml
 [[require]]
@@ -87,9 +119,10 @@ The project must use the Lean version and the Mathlib revision that are pinned h
 
 | Path | Content |
 |---|---|
-| [KahlerExtension/](KahlerExtension/) | The library for the manuscript named above |
+| [OTConverse/](OTConverse/) | The converse for bounded domains, with its main results in [MainTheorems](OTConverse/MainTheorems.lean) |
+| [KahlerExtension/](KahlerExtension/) | The library for bounded complete Kähler domains |
 | [KahlerExtension/Foundations/](KahlerExtension/Foundations/) | General results, stated independently of the manuscript: affine sections, currents, Levi forms, plurisubharmonic functions, pseudoconvexity, weak equations and others. It imports no other directory of the library. Comments cite the statements of the manuscript in which the results are used. |
-| [KahlerExtension/MainTheorems.lean](KahlerExtension/MainTheorems.lean) | The final statements |
+| [KahlerExtension/MainTheorems.lean](KahlerExtension/MainTheorems.lean) | The statements for complete Kähler domains |
 | [KahlerExtension/Examples/](KahlerExtension/Examples/) | The unit ball and the punctured unit ball as instances of the hypotheses, and a criterion for completeness |
 | [vendor/](vendor/README.md) | Pruned copies of parts of PaperLib and TauCeti, built as separate libraries |
 | [check.py](check.py) | Build, import rules and axiom audit |
@@ -106,9 +139,9 @@ python3 -I check.py --fetch   # first run: also downloads the compiled Mathlib m
 python3 -I check.py           # later runs
 ```
 
-The compiled Mathlib and its dependencies take about 5 GB of disk space, and the build of this project takes 1.3 GB. Once Mathlib is present, the build and the checks take about 3 minutes on a machine with 16 cores.
+The script builds both project libraries and the two vendored libraries. It scans their sources for placeholders and checks the axioms recorded for every declaration. Only `propext`, `Classical.choice` and `Quot.sound` are permitted. Run `lake build` for just the default targets or `lake build OTConverse` for the converse and its dependencies.
 
-The script builds all three libraries and scans their sources for placeholders such as `sorry`. It then reports the axioms that Lean records for every declaration, including those of the vendored code, and fails if one is not among the three axioms named under [What is formalized](#what-is-formalized). It does not check the proofs again. `python3 -I scripts/check_kernels.py` does: it replays every module in the Lean kernel with `leanchecker` and checks every declaration, including the imported part of Mathlib, with the independent kernel `nanoda`. This takes much longer and is not part of `check.py`. [FORMALIZATION.md](FORMALIZATION.md#reproducibility) lists the individual checks and the expected numbers. To build without the checks, run `lake exe cache get` and `lake build`.
+For a separate proof check, `python3 -I scripts/check_kernels.py` replays modules with `leanchecker` and checks the combined environment, including the imported part of Mathlib, with the independent kernel `nanoda`. [Reproducibility](FORMALIZATION.md#reproducibility) describes these longer checks and the expected audit counts.
 
 ## Vendored code and licenses
 
@@ -116,11 +149,11 @@ The repository is licensed under [Apache-2.0](LICENSE). The files in `vendor/Pap
 
 ## How to cite
 
-Please cite the manuscript and this repository, with the commit that you used.
+Please cite the relevant manuscript and this repository, with the commit that you used.
 
 - R. Adachi, *L² Extension of Holomorphic Functions on Bounded Complete Kähler Domains*, 2026. [hexagon:2612.07121v1](https://hexagonmath.org/2612.07121v1).
 - <https://github.com/callitanything/l2-extension-lean>
 
 ## Authorship and AI disclosure
 
-The Lean files of this project were written with GPT-6.3 Astra (OpenAI), Claude Fable 5.2 and Claude Opus 5.6 (Anthropic). The author directed the work. The proofs are checked by `lake build`. [check.py](check.py) audits the axioms, and [check_kernels.py](scripts/check_kernels.py) checks the proofs again with two kernels. An AI reviewer that had not written the proofs compared the statements and docstrings of the library with the manuscript. No human expert has reviewed the formalization.
+The Lean files of `KahlerExtension` were written with GPT-6.3 Astra (OpenAI), Claude Fable 5.2 and Claude Opus 5.6 (Anthropic). The author directed the work. The `OTConverse` files were written with assistance from OpenAI models. The proofs are checked by `lake build`. [check.py](check.py) audits the axioms, and [check_kernels.py](scripts/check_kernels.py) checks the proofs again with two kernels. An AI reviewer that had not written the proofs compared the statements and docstrings of `KahlerExtension` with the corresponding manuscript. No human expert has reviewed the formalization.

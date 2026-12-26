@@ -1,6 +1,6 @@
 name = "l2_extension"
 version = "0.1.0"
-defaultTargets = ["KahlerExtension"]
+defaultTargets = ["KahlerExtension", "OTConverse"]
 
 [leanOptions]
 autoImplicit = false
@@ -12,6 +12,9 @@ rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
 [[lean_lib]]
 name = "KahlerExtension"
+
+[[lean_lib]]
+name = "OTConverse"
 
 # Pruned copies of two external libraries; see vendor/README.md. The options are those of the
 # upstream projects. They take precedence over the package options above.
