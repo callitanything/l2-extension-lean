@@ -112,7 +112,7 @@ Entry numbers are one-based, as in `List.TFAE.out`. In the table, `A` is the rem
 
 | Statement | Lean representation or proof | Scope |
 |---|---|---|
-| Definition 1.1 | `HasOTAt`, `HasOT`, `HasBoundedOT` | All positive codimensions, including points. The estimate uses the diameter of the original domain. `BoundedAboveOn` asks only for an upper bound. |
+| Definition 1.1 | `HasOTAt` for one weight, `HasOT` for (OT), `HasBoundedOT` for $(\mathrm{OT}_{\mathrm b})$ | All positive codimensions, including points. The estimate uses the diameter of the original domain. `BoundedAboveOn` asks only for an upper bound. |
 | Definition 1.2 | `PolarOnLines` | Each component of each line section is contained in the removed set or meets it in a polar set. |
 | Theorem 1.3(a) | `converse`, entry 1 | `HasOT cost D`. |
 | Theorem 1.3(b) | `converse`, entry 2 | `ExtendsWeightedLines D` for all plurisubharmonic weights. Only holomorphic extension is required. |
@@ -138,12 +138,12 @@ Entry numbers are one-based, as in `List.TFAE.out`. In the table, `A` is the rem
 
 ### Bergman kernels of sections
 
-Let $D\subset\mathbb C^m\times\mathbb C^k$ be a bounded domain with $m,k\ge 1$. Write $D_t=\lbrace z:(t,z)\in D\rbrace$ and $\varphi_t(z)=\varphi(t,z)$. Corollary 4.3 asserts that the logarithm of the diagonal Bergman kernel $\log K_{D_t,\varphi_t}(z)$ is plurisubharmonic in $(t,z)$, with $\log 0=-\infty$. It covers every plurisubharmonic weight under (OT) and plurisubharmonic weights bounded above under (OTb).
+Let $D\subset\mathbb C^m\times\mathbb C^k$ be a bounded domain with $m,k\ge 1$. Write $D_t=\lbrace z:(t,z)\in D\rbrace$ and $\varphi_t(z)=\varphi(t,z)$. Corollary 4.3 asserts that $\log K_{D_t,\varphi_t}(z)$, the logarithm of the weighted diagonal Bergman kernel, is plurisubharmonic in $(t,z)$, with $\log 0=-\infty$. This applies to every plurisubharmonic weight under (OT) and to those bounded above under $(\mathrm{OT}_{\mathrm b})$.
 
-To compare a section of $D$ with the corresponding section of its envelope $G$, the following steps are available in Lean.
+Use `import OTConverse.Weights.Equivalence` for the following steps in comparing a section of $D$ with the corresponding section of its envelope $G$.
 
-1. Under (OT), use `HasOT.lines` followed by `ExtendsWeightedLines.zero`. Under (OTb), use `HasBoundedOT.lines`. In either case [`envelope_of_lines`](OTConverse/Envelope/Existence.lean) turns the unweighted line test into a presentation of $D$ in $G$.
-2. Under (OT), [`ExtendsWeightedLines.extendsPSH`](OTConverse/Weights/Equivalence.lean) extends the weight to $G$. Under (OTb), apply `Presentation.lines` and [`LineDefects.extend_psh`](OTConverse/Weights/Removal.lean) with the given upper bound.
+1. Obtain the unweighted line test from `HasOT.lines` followed by `ExtendsWeightedLines.zero`, or directly from `HasBoundedOT.lines`. In either case [`envelope_of_lines`](OTConverse/Envelope/Existence.lean) supplies a presentation of $D$ in $G$.
+2. For `HasOT`, apply [`ExtendsWeightedLines.extendsPSH`](OTConverse/Weights/Equivalence.lean) to the result of `HasOT.lines` to extend the weight to $G$. For `HasBoundedOT`, use `Presentation.lines` and [`LineDefects.extend_psh`](OTConverse/Weights/Removal.lean) with the given upper bound.
 3. [`Presentation.continuation`](OTConverse/Sections/Transfer.lean) extends holomorphic data of finite weighted norm from $D_t$ to $G_t$ with the [same weighted integral](KahlerExtension/Foundations/ExtensionEstimate.lean). For restriction use `KahlerExtension.weightedIntegral_congr_on` and [`KahlerExtension.weightedIntegral_mono_set`](KahlerExtension/Foundations/WeightedIntegral.lean).
 
 Taking suprema to identify the two kernels, applying the variation theorem on $G$ and proving the jump in the kernel for the straight slit in Remark 8.3 are outside the formalization.
