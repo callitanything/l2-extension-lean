@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite the relevant manuscript and this repository, with the commit that you used."
+type: software
+title: "L² extension in Lean"
+authors:
+  - family-names: "Adachi"
+    given-names: "Ryosuke"
+repository-code: "https://github.com/callitanything/l2-extension-lean"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - formalization
+  - Ohsawa–Takegoshi extension theorem
+  - several complex variables
+references:
+  - type: unpublished
+    title: "A Converse to the Ohsawa–Takegoshi Extension Theorem for Bounded Domains"
+    authors: &author
+      - family-names: "Adachi"
+        given-names: "Ryosuke"
+  - type: article
+    title: "The Ohsawa–Takegoshi extension theorem on bounded complete Kähler domains"
+    authors: *author
+    year: 2026
+    url: "https://hexagonmath.org/2612.07121v2"
+    notes: "Hexagon preprint hexagon:2612.07121v2"
